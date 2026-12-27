@@ -304,6 +304,15 @@ export const ru: TranslationDictionary = {
       brokenBy: (name) => `прерывает ${name}`,
       none: 'Нет',
       dateRangeConnector: ' по ',
+      periods: {
+        night: 'Ночь',
+        morning: 'Утро',
+        afternoon: 'День',
+        evening: 'Вечер',
+      },
+      peakBadge: (weekday, hour, count) => `Пик: ${weekday} ${hour} · ${count} сообщ.`,
+      msgsShort: (count) => `${count} сообщ.`,
+      dayTotalLabel: 'Всего',
     },
     leaderboard: {
       heading: 'Полная таблица участников',

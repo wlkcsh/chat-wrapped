@@ -297,6 +297,15 @@ export const en: TranslationDictionary = {
       brokenBy: (name) => `broken by ${name}`,
       none: 'None',
       dateRangeConnector: ' to ',
+      periods: {
+        night: 'Night',
+        morning: 'Morning',
+        afternoon: 'Afternoon',
+        evening: 'Evening',
+      },
+      peakBadge: (weekday, hour, count) => `Peak: ${weekday} ${hour} · ${count} msgs`,
+      msgsShort: (count) => `${count} msgs`,
+      dayTotalLabel: 'Total',
     },
     leaderboard: {
       heading: 'Full participant scoreboard',

@@ -257,6 +257,15 @@ export interface TranslationDictionary {
       brokenBy: (name: string) => string;
       none: string;
       dateRangeConnector: string;
+      periods: {
+        night: string;
+        morning: string;
+        afternoon: string;
+        evening: string;
+      };
+      peakBadge: (weekday: string, hour: string, count: number) => string;
+      msgsShort: (count: number) => string;
+      dayTotalLabel: string;
     };
     leaderboard: {
       heading: string;
