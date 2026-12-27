@@ -1,3 +1,4 @@
+import { formatSharePct } from '../../analytics/format';
 import { useI18n } from '../../i18n/I18nContext';
 import type { ComedySummary, LaughterSummary, StartersSummary } from '../../types/chat';
 import { FALLBACK_COLOR, PersonAvatar, type ParticipantColor } from './participantPalette';
@@ -87,7 +88,7 @@ export function StartersSection({
                 {topStarter.sender}
               </p>
               <p className="tabular-nums text-xs text-[var(--color-ink-muted)]">
-                {topStarter.count} ({topStarter.sharePct}%) · {starters.gapHours}h+
+                {topStarter.count} ({formatSharePct(topStarter.count, topStarter.sharePct)}) · {starters.gapHours}h+
               </p>
             </div>
           </div>

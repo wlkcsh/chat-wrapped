@@ -1,4 +1,5 @@
 import type { CountItem, NormalizedMessage, SignatureWord, VocabularySummary } from '../types/chat';
+import { isKeysmashLaughWord } from './laughter';
 import { isStopword } from './stopwords';
 
 const URL_REGEX = /(?:https?:\/\/|www\.)\S+/gi;
@@ -6,7 +7,17 @@ const WORD_REGEX = /[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu;
 const EMOJI_TEST = /\p{Extended_Pictographic}/u;
 const PURE_NUMBER = /^\d+$/;
 const REPEATED_LAUGH_WORD =
-  /^(?:(?:ha){2,}h?|(?:he){2,}h?|(?:hi){2,}h?|(?:ха){2,}х?|(?:ах){2,}а*|(?:хе){2,}х?|(?:хи){2,}х?|(?:xa){2,}x?|(?:ax){2,}a*)$/iu;
+  /^(?:(?:ha){2,}h?|(?:he){2,}h?|(?:hi){2,}h?|(?:а+х+){2,}а*|(?:х+а+){2,}х*|(?:п+х+а+){1,}х*|(?:хе){2,}х*|(?:хи){2,}х*|(?:xa){2,}x*|(?:ax){2,}a*)$/iu;
+
+/**
+ * Collapses stretched chat spellings ("даааа" -> "да", "неее" -> "не", "щасс" -> "щас")
+ * so elongated filler words don't pollute Top Words or Signature Words.
+ */
+export function collapseRepeatedChars(word: string): string {
+  if (word.length < 3) return word;
+  const collapsed3 = word.replace(/(.)\1{2,}/giu, '$1');
+  return collapsed3.replace(/(.)\1$/giu, '$1');
+}
 
 const graphemeSegmenter =
   typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
@@ -81,7 +92,10 @@ function mapToSortedItems(map: Map<string, number>, limit: number): CountItem[] 
 
 function isFilteredOut(token: string, includeStopwords: boolean): boolean {
   if (includeStopwords) return false;
-  return isStopword(token) || REPEATED_LAUGH_WORD.test(token);
+  if (isStopword(token)) return true;
+  const collapsed = collapseRepeatedChars(token);
+  if (collapsed !== token && isStopword(collapsed)) return true;
+  return REPEATED_LAUGH_WORD.test(token) || isKeysmashLaughWord(token);
 }
 
 export function computeVocabularyFromPrepared(

@@ -15,6 +15,12 @@ export type MediaKind =
   | 'file'
   | 'other';
 
+export interface MessageReaction {
+  emoji: string;
+  count: number;
+  reactors: string[];
+}
+
 export interface NormalizedMessage {
   id: string;
   sender: string;
@@ -23,9 +29,26 @@ export interface NormalizedMessage {
   replyToId?: string;
   hasMedia: boolean;
   mediaType?: MediaKind;
+  stickerEmoji?: string;
+  durationSeconds?: number;
   reactionsCount: number;
+  reactions?: MessageReaction[];
   isForwarded: boolean;
   isEdited: boolean;
+}
+
+export interface GroupTitleEvent {
+  title: string;
+  actor: string;
+  timestampMs: number;
+}
+
+export interface GroupLoreSummary {
+  titleHistory: GroupTitleEvent[];
+  photoChanges: number;
+  pinEvents: number;
+  callsCount: number;
+  totalCallSeconds: number;
 }
 
 export interface ParsedChat {
@@ -35,6 +58,7 @@ export interface ParsedChat {
   participants: string[];
   skippedCount: number;
   warnings: string[];
+  groupLore?: GroupLoreSummary;
 }
 
 export interface ChatCandidate {
@@ -204,6 +228,39 @@ export interface ChatMeta {
   includeStopwords: boolean;
 }
 
+export interface ReplyPairStat {
+  pair: [string, string];
+  total: number;
+  aToB: number;
+  bToA: number;
+}
+
+export interface TopReactedMessage {
+  sender: string;
+  text: string;
+  timestampMs: number;
+  totalReactions: number;
+  emojis: string[];
+}
+
+export interface SocialExtrasSummary {
+  replyPairs: ReplyPairStat[];
+  reactions: {
+    totalReactions: number;
+    receivedBySender: Array<{ sender: string; count: number }>;
+    givenBySender: Array<{ sender: string; count: number; favoriteEmoji: string }>;
+    topReactedMessage: TopReactedMessage | null;
+  };
+  links: {
+    totalLinks: number;
+    topPlatforms: Array<{ platform: string; count: number }>;
+    bySender: Array<{ sender: string; count: number; topPlatform: string }>;
+  };
+  voiceDurationBySender: Array<{ sender: string; totalSeconds: number; count: number }>;
+  editedBySender: Array<{ sender: string; count: number }>;
+  groupLore: GroupLoreSummary;
+}
+
 export interface ChatReport {
   meta: ChatMeta;
   starters: StartersSummary;
@@ -213,6 +270,7 @@ export interface ChatReport {
   timing: TimingSummary;
   participants: ParticipantSummary[];
   awards: AwardItem[];
+  extras: SocialExtrasSummary;
 }
 
 export interface WordSearchMatch {

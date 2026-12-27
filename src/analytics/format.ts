@@ -83,3 +83,8 @@ export function formatShortDate(ms: number, locale: Locale = 'en'): string {
 export function formatNumber(n: number, locale: Locale = 'en'): string {
   return n.toLocaleString(locale === 'ru' ? 'ru-RU' : 'en-US');
 }
+
+export function formatSharePct(count: number, sharePct: number): string {
+  if (count > 0 && sharePct === 0) return '<0.1%';
+  return `${sharePct}%`;
+}

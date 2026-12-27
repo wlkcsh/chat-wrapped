@@ -4,6 +4,7 @@ import {
   formatHourLabel,
   formatMonthLabel,
   formatNumber,
+  formatSharePct,
   formatShortDate,
 } from '../../analytics/format';
 import { useI18n } from '../../i18n/I18nContext';
@@ -165,7 +166,7 @@ export function OverviewStrip({
                 <button
                   key={p.sender}
                   type="button"
-                  title={`${p.sender}: ${p.sharePct}%`}
+                  title={`${p.sender}: ${formatSharePct(p.messages, p.sharePct)}`}
                   onClick={() => onSpotlightChange(spotlightSender === p.sender ? null : p.sender)}
                   className="h-full cursor-pointer transition-opacity duration-200"
                   style={{
@@ -197,7 +198,9 @@ export function OverviewStrip({
                     aria-hidden="true"
                   />
                   <span className="font-semibold text-[var(--color-ink)]">{p.sender}</span>
-                  <span className="tabular-nums text-[var(--color-ink-muted)]">{p.sharePct}%</span>
+                  <span className="tabular-nums text-[var(--color-ink-muted)]">
+                    {formatSharePct(p.messages, p.sharePct)}
+                  </span>
                 </button>
               );
             })}

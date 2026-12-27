@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff, Search, X } from 'lucide-react';
-import { formatMonthLabel, formatNumber, formatShortDate } from '../../analytics/format';
+import { formatMonthLabel, formatNumber, formatSharePct, formatShortDate } from '../../analytics/format';
 import { useI18n } from '../../i18n/I18nContext';
 import type { VocabularySummary, WordSearchResult } from '../../types/chat';
 import { FALLBACK_COLOR, type ParticipantColor } from './participantPalette';
@@ -165,7 +165,7 @@ export function WordSearchSection({
                       <span className="relative z-10 flex items-center justify-between gap-2">
                         <span className="truncate font-semibold text-[var(--color-ink)]">{row.sender}</span>
                         <span className="tabular-nums shrink-0 text-xs text-[var(--color-ink-muted)]">
-                          <strong className="text-[var(--color-ink)]">{row.count}</strong> ({row.sharePct}%)
+                          <strong className="text-[var(--color-ink)]">{row.count}</strong> ({formatSharePct(row.count, row.sharePct)})
                         </span>
                       </span>
                     </li>

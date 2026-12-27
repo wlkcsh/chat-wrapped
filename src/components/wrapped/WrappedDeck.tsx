@@ -62,13 +62,13 @@ export function WrappedDeck({ report, onOpenDashboard }: WrappedDeckProps) {
   if (!current) return null;
 
   return (
-    <main className="w-full overflow-hidden py-6 sm:py-9">
+    <main className="w-full overflow-hidden py-3 sm:py-4">
       <div
         ref={carousel.stageRef}
-        className="relative w-full select-none overflow-hidden py-3 touch-pan-y cursor-grab active:cursor-grabbing"
+        className="relative w-full select-none overflow-hidden py-2 touch-pan-y cursor-grab active:cursor-grabbing"
         {...carousel.handlers}
       >
-        <div className="pointer-events-none absolute inset-y-0 left-6 z-20 hidden items-center md:flex">
+        <div className="pointer-events-none absolute inset-y-0 left-[max(0.75rem,calc(50%-min(43vw,270px)-62px))] z-20 hidden items-center md:flex">
           <GlassActionButton
             round
             disabled={isFirst}
@@ -82,7 +82,7 @@ export function WrappedDeck({ report, onOpenDashboard }: WrappedDeckProps) {
 
         <div
           ref={carousel.trackRef}
-          className="flex items-stretch gap-4 px-[max(1.25rem,calc(50%-min(43vw,270px)))] will-change-transform sm:gap-6"
+          className="flex items-stretch gap-4 px-[max(1.25rem,calc(50%-min(43vw,270px)))] will-change-transform sm:gap-14"
         >
           {slides.map((slide, idx) => {
             const active = idx === safeIndex;
@@ -96,7 +96,7 @@ export function WrappedDeck({ report, onOpenDashboard }: WrappedDeckProps) {
                   if (carousel.draggedRef.current) return;
                   if (!active) carousel.goToSlide(idx);
                 }}
-                className={`w-[min(86vw,540px)] shrink-0 will-change-[transform,opacity] ${
+                className={`flex w-[min(86vw,540px)] shrink-0 flex-col will-change-[transform,opacity] ${
                   active ? '' : 'cursor-pointer'
                 }`}
               >
@@ -111,7 +111,7 @@ export function WrappedDeck({ report, onOpenDashboard }: WrappedDeckProps) {
           })}
         </div>
 
-        <div className="pointer-events-none absolute inset-y-0 right-6 z-20 hidden items-center md:flex">
+        <div className="pointer-events-none absolute inset-y-0 right-[max(0.75rem,calc(50%-min(43vw,270px)-62px))] z-20 hidden items-center md:flex">
           <GlassActionButton
             round
             disabled={isLast}
@@ -137,7 +137,7 @@ export function WrappedDeck({ report, onOpenDashboard }: WrappedDeckProps) {
         onOpenDashboard={onOpenDashboard}
       />
 
-      <p className="mt-3 hidden text-center text-xs text-[var(--color-ink-muted)] md:block">
+      <p className="mt-2 hidden text-center text-xs text-[var(--color-ink-muted)] md:block">
         {t.wrapped.tapHint}
       </p>
     </main>

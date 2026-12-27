@@ -34,7 +34,7 @@ export function ReportHeader({
 
   return (
     <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-3.5 sm:px-8 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-[var(--color-ink)] sm:text-3xl">
             {meta.chatName}

@@ -1,7 +1,9 @@
 import type { ComedyMoment, ComedyStat, ComedySummary, NormalizedMessage } from '../types/chat';
+import { isPureLaughReaction, type LaughDetectionResult } from './laughter';
 
 const MAX_LOOKBACK_MESSAGES = 5;
 const MAX_LOOKBACK_MS = 180_000;
+const LAUGH_REACTION_EMOJIS = new Set(['😂', '🤣', '💀', '☠', '☠️', '😹', '😆', '😭', '🤡']);
 
 interface TriggerRecord {
   message: NormalizedMessage;
@@ -12,6 +14,7 @@ export function analyzeComedy(
   messages: NormalizedMessage[],
   laughFlags: boolean[],
   messageCountsBySender: Map<string, number>,
+  laughDetections?: LaughDetectionResult[],
 ): ComedySummary {
   const idToIndex = new Map<string, number>();
   for (let i = 0; i < messages.length; i += 1) {
@@ -30,7 +33,6 @@ export function analyzeComedy(
       triggerRecords.set(targetIdx, rec);
     }
 
-    // Deduplicate consecutive spam laughs from the same person on the same joke
     if (rec.reactors.has(reactor)) {
       return;
     }
@@ -44,8 +46,26 @@ export function analyzeComedy(
   };
 
   for (let i = 0; i < messages.length; i += 1) {
-    if (!laughFlags[i]) continue;
     const msg = messages[i];
+
+    // Credit laughing emoji reactions directly to the message sender
+    if (msg.reactions && msg.reactions.length > 0) {
+      for (const reaction of msg.reactions) {
+        if (!LAUGH_REACTION_EMOJIS.has(reaction.emoji)) continue;
+        if (reaction.reactors.length > 0) {
+          for (const reactor of reaction.reactors) {
+            if (reactor && reactor !== msg.sender) {
+              recordHit(i, reactor, true);
+            }
+          }
+        } else {
+          // Reaction without named recent reactor (e.g., older counts)
+          replyLaughs.set(msg.sender, (replyLaughs.get(msg.sender) ?? 0) + reaction.count);
+        }
+      }
+    }
+
+    if (!laughFlags[i]) continue;
     const reactor = msg.sender;
 
     // Case A: Explicit reply to another person's message
@@ -57,7 +77,12 @@ export function analyzeComedy(
       }
     }
 
-    // Case B: Sequential lookback within 3 minutes and 5 messages
+    // Case B: Sequential lookback only for genuine laugh reactions (not casual tone-softener sentences)
+    const det = laughDetections?.[i];
+    if (det && !isPureLaughReaction(msg.text, det)) {
+      continue;
+    }
+
     const lowerBound = Math.max(0, i - MAX_LOOKBACK_MESSAGES);
     for (let j = i - 1; j >= lowerBound; j -= 1) {
       const candidate = messages[j];

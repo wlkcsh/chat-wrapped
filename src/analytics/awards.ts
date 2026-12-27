@@ -5,6 +5,7 @@ import type {
   ComedySummary,
   LaughterSummary,
   ParticipantSummary,
+  SocialExtrasSummary,
   StartersSummary,
   TimingSummary,
 } from '../types/chat';
@@ -17,6 +18,7 @@ export function buildAwards(
   comedy: ComedySummary,
   timing: TimingSummary,
   locale: Locale = 'en',
+  extras?: SocialExtrasSummary,
 ): AwardItem[] {
   const awards: AwardItem[] = [];
   const isRu = locale === 'ru';
@@ -31,7 +33,7 @@ export function buildAwards(
         ? `${topStarter.count} ${ruPlural(topStarter.count, 'старт', 'старта', 'стартов')}`
         : `${topStarter.count} starts`,
       detail: isRu
-        ? `Начинал(а) ${topStarter.sharePct}% диалогов после паузы от ${starters.gapHours} ч.`
+        ? `Начинает ${topStarter.sharePct}% диалогов после паузы от ${starters.gapHours} ч.`
         : `Started ${topStarter.sharePct}% of conversations after ${starters.gapHours}h+ of silence.`,
       accent: '#204CE5',
     });
@@ -47,7 +49,7 @@ export function buildAwards(
         ? `${topComedian.jokesLanded} ${ruPlural(topComedian.jokesLanded, 'шутка зашла', 'шутки зашло', 'шуток зашло')}`
         : `${topComedian.jokesLanded} laughs landed`,
       detail: isRu
-        ? `Вызывал(а) смех ${topComedian.comedyRatePer100} раз на 100 сообщений.`
+        ? `Вызывает смех ${topComedian.comedyRatePer100} раз на 100 сообщений.`
         : `Sparked ${topComedian.comedyRatePer100} laugh reactions per 100 messages sent.`,
       accent: '#D94226',
     });
@@ -63,7 +65,7 @@ export function buildAwards(
         ? `${topLaugher.laughMessages} ${ruPlural(topLaugher.laughMessages, 'смех', 'смеха', 'смехов')}`
         : `${topLaugher.laughMessages} laughs`,
       detail: isRu
-        ? `Смеялся(лась) в ${topLaugher.laughRatePct}% сообщений, чаще всего: ${topLaugher.favoriteStyle}.`
+        ? `Смеётся в ${topLaugher.laughRatePct}% сообщений, чаще всего: ${topLaugher.favoriteStyle}.`
         : `Laughed in ${topLaugher.laughRatePct}% of messages, mostly using ${topLaugher.favoriteStyle}.`,
       accent: '#0F6E52',
     });
@@ -126,7 +128,7 @@ export function buildAwards(
         ? `${burster.maxBurstLength} подряд`
         : `${burster.maxBurstLength} in a row`,
       detail: isRu
-        ? `Отправлял(а) сообщения сериями ${burster.doubleTextCount} раз.`
+        ? `Отправляет сообщения сериями ${burster.doubleTextCount} раз.`
         : `Hit Enter repeatedly across ${burster.doubleTextCount} multi-message turns.`,
       accent: '#271B3D',
     });
@@ -143,10 +145,68 @@ export function buildAwards(
         ? `${curious.questions} ${ruPlural(curious.questions, 'вопрос', 'вопроса', 'вопросов')}`
         : `${curious.questions} questions`,
       detail: isRu
-        ? 'Поддерживал(а) беседу наибольшим числом вопросов.'
+        ? 'Поддерживает беседу наибольшим числом вопросов.'
         : 'Kept the conversation moving with the most question marks.',
       accent: '#1E5B70',
     });
+  }
+
+  if (extras) {
+    const topReacted = extras.reactions.receivedBySender[0];
+    if (topReacted && topReacted.count >= 5) {
+      awards.push({
+        id: 'reaction-magnet',
+        title: isRu ? 'Магнит реакций' : 'Reaction Magnet',
+        winner: topReacted.sender,
+        headlineStat: isRu ? `${topReacted.count} реакций` : `${topReacted.count} reactions`,
+        detail: isRu
+          ? 'Собирает больше всего эмодзи-реакций на свои сообщения.'
+          : 'Collected the most emoji reactions across the chat.',
+        accent: '#BE185D',
+      });
+    }
+
+    const topEditor = extras.editedBySender[0];
+    if (topEditor && topEditor.count >= 5) {
+      awards.push({
+        id: 'perfectionist',
+        title: isRu ? 'Перфекционист' : 'The Perfectionist',
+        winner: topEditor.sender,
+        headlineStat: isRu ? `${topEditor.count} правок` : `${topEditor.count} edits`,
+        detail: isRu
+          ? 'Чаще всех редактирует сообщения и исправляет опечатки через *.'
+          : 'Most frequent message edits and asterisk typo fixes.',
+        accent: '#0E7490',
+      });
+    }
+
+    const topVoice = extras.voiceDurationBySender[0];
+    if (topVoice && topVoice.totalSeconds >= 60) {
+      awards.push({
+        id: 'podcast-host',
+        title: isRu ? 'Подкастер' : 'Podcast Host',
+        winner: topVoice.sender,
+        headlineStat: formatDurationShort(topVoice.totalSeconds * 1000, locale),
+        detail: isRu
+          ? `Записывает ${topVoice.count} голосовых и кружочков.`
+          : `Recorded ${topVoice.count} voice notes and video circles.`,
+        accent: '#6D28D9',
+      });
+    }
+
+    const topLinker = extras.links.bySender[0];
+    if (topLinker && topLinker.count >= 5) {
+      awards.push({
+        id: 'link-curator',
+        title: isRu ? 'Главный по ссылкам' : 'Link Curator',
+        winner: topLinker.sender,
+        headlineStat: isRu ? `${topLinker.count} ссылок` : `${topLinker.count} links`,
+        detail: isRu
+          ? `Чаще всего делится ссылками с ${topLinker.topPlatform}.`
+          : `Most shared links, mostly from ${topLinker.topPlatform}.`,
+        accent: '#B45309',
+      });
+    }
   }
 
   return awards;
@@ -160,5 +220,6 @@ export function getLocalizedAwards(report: ChatReport, locale: Locale): AwardIte
     report.comedy,
     report.timing,
     locale,
+    report.extras,
   );
 }

@@ -4,6 +4,7 @@ import {
   formatDurationShort,
   formatHourLabel,
   formatNumber,
+  formatSharePct,
   getWeekdayPluralLabel,
 } from '../../analytics/format';
 import { en } from '../../i18n/en';
@@ -63,7 +64,7 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
       barFill: '#FAF9F6',
       rows: report.participants.slice(0, 4).map((p) => ({
         label: p.sender,
-        value: `${formatNumber(p.messages, locale)} (${p.sharePct}%)`,
+        value: `${formatNumber(p.messages, locale)} (${formatSharePct(p.messages, p.sharePct)})`,
         pct: p.sharePct,
       })),
       footnote: s.overviewFootnote(formatNumber(meta.totalWords, locale)),
@@ -88,7 +89,7 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
       barFill: '#FFFFFF',
       rows: starters.bySender.slice(0, 4).map((row) => ({
         label: row.sender,
-        value: `${row.count} (${row.sharePct}%)`,
+        value: `${row.count} (${formatSharePct(row.count, row.sharePct)})`,
         pct: (row.count / maxS) * 100,
         sublabel: s.startersMaxBurst(row.maxBurstLength),
       })),

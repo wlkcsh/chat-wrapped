@@ -55,7 +55,7 @@ export function StoryControlDock({
   }, [menuOpen]);
 
   return (
-    <div className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-3 px-4">
+    <div className="mx-auto mt-3 flex max-w-2xl flex-wrap items-center justify-center gap-3 px-4 sm:mt-4">
       <div
         ref={menuRef}
         className="apple-glass-pill relative inline-flex items-center gap-1 rounded-full p-1.5"

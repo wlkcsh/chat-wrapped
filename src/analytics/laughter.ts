@@ -15,7 +15,7 @@ const TEXT_LAUGH_PATTERNS: Array<{ style: string; regex: RegExp }> = [
   {
     style: 'haha / хаха',
     regex:
-      /(?:^|[^\p{L}])((?:ba)?(?:ha){2,}h?|(?:he){2,}h?|(?:hi){2,}h?|(?:ах){2,}а*|(?:ха){2,}х*|(?:хе){2,}х*|(?:хи){2,}х*|(?:xa){2,}x*|(?:ax){2,}a*|(?:аз){2,}а*)(?=$|[^\p{L}])/giu,
+      /(?:^|[^\p{L}])((?:ba)?(?:ha){2,}h?|(?:he){2,}h?|(?:hi){2,}h?|(?:а+х+){2,}а*|(?:х+а+){2,}х*|(?:п+х+а+){1,}х*|(?:хе){2,}х*|(?:хи){2,}х*|(?:xa){2,}x*|(?:ax){2,}a*|(?:аз){2,}а*)(?=$|[^\p{L}])/giu,
   },
   {
     style: 'lmao / lol',
@@ -28,6 +28,7 @@ const TEXT_LAUGH_PATTERNS: Array<{ style: string; regex: RegExp }> = [
   },
 ];
 
+const KEYSMASH_TOKEN_REGEX = /[а-яё]{5,}/giu;
 const PAREN_LAUGH_REGEX = /\){3,}/g;
 
 function hasNonAscii(text: string): boolean {
@@ -35,6 +36,26 @@ function hasNonAscii(text: string): boolean {
     if (text.charCodeAt(i) > 127) return true;
   }
   return false;
+}
+
+/**
+ * Matches Runet keysmash laughs like "аххвхвхахах", "вхахахвх", "пхахвха",
+ * where >= 80% of letters belong to [а, х, в, п, б] with at least two 'х' and two 'а'.
+ */
+export function isKeysmashLaughWord(word: string): boolean {
+  if (word.length < 5) return false;
+  let allowed = 0;
+  let xCount = 0;
+  let aCount = 0;
+  for (let i = 0; i < word.length; i += 1) {
+    const ch = word[i].toLowerCase();
+    if (ch === 'а' || ch === 'х' || ch === 'в' || ch === 'п' || ch === 'б') {
+      allowed += 1;
+      if (ch === 'х') xCount += 1;
+      else if (ch === 'а') aCount += 1;
+    }
+  }
+  return xCount >= 2 && aCount >= 2 && allowed / word.length >= 0.85;
 }
 
 export function detectLaughter(text: string): LaughDetectionResult {
@@ -72,6 +93,19 @@ export function detectLaughter(text: string): LaughDetectionResult {
     scanPattern(p.style, p.regex);
   }
 
+  if (hasNonAscii(text)) {
+    KEYSMASH_TOKEN_REGEX.lastIndex = 0;
+    let match: RegExpExecArray | null = KEYSMASH_TOKEN_REGEX.exec(text);
+    while (match !== null) {
+      const word = match[0];
+      if (isKeysmashLaughWord(word)) {
+        if (!matchedStyle) matchedStyle = 'haha / хаха';
+        if (word.length > longestRun.length) longestRun = word;
+      }
+      match = KEYSMASH_TOKEN_REGEX.exec(text);
+    }
+  }
+
   if (text.includes(')))')) {
     scanPattern(')))', PAREN_LAUGH_REGEX);
   }
@@ -81,6 +115,21 @@ export function detectLaughter(text: string): LaughDetectionResult {
     style: matchedStyle,
     longestRun,
   };
+}
+
+/**
+ * Distinguishes genuine laugh reactions from long casual statements that
+ * merely end with a tone-softening emoji (e.g. "Скачал после того как надоели шахматы😂").
+ */
+export function isPureLaughReaction(text: string, det: LaughDetectionResult): boolean {
+  if (!det.isLaugh) return false;
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  if (trimmed.length <= 28) return true;
+  const words = trimmed.split(/\s+/).length;
+  if (words <= 4) return true;
+  if (det.longestRun.length / trimmed.length >= 0.35) return true;
+  return false;
 }
 
 export function analyzeLaughter(

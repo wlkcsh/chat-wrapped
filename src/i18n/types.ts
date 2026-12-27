@@ -268,6 +268,22 @@ export interface TranslationDictionary {
       exporting: string;
       downloadPoster: string;
     };
+    extras: {
+      replyPairsTitle: string;
+      replyPairsSub: string;
+      repliesCount: (n: number) => string;
+      reactionsTitle: string;
+      mostReceived: string;
+      mostGiven: string;
+      topReactedQuote: string;
+      linksTitle: string;
+      linksSub: (total: number) => string;
+      voiceTitle: string;
+      voiceNotesCount: (n: number) => string;
+      groupLoreTitle: string;
+      photoChanges: (n: number) => string;
+      pinEvents: (n: number) => string;
+    };
   };
   footer: {
     privacyNote: string;

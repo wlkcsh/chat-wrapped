@@ -5,6 +5,7 @@ import {
   formatDurationShort,
   formatHourLabel,
   formatMonthLabel,
+  formatSharePct,
   getWeekdayLabels,
 } from '../analytics/format';
 import { buildStorySlides } from '../components/wrapped/buildStorySlides';
@@ -57,6 +58,10 @@ describe('localized formatting', () => {
 
     expect(formatMonthLabel('2026-08', 'en')).toBe("Aug '26");
     expect(formatMonthLabel('2026-08', 'ru')).toBe("Авг '26");
+
+    expect(formatSharePct(10, 0)).toBe('<0.1%');
+    expect(formatSharePct(0, 0)).toBe('0%');
+    expect(formatSharePct(42, 12.4)).toBe('12.4%');
   });
 });
 

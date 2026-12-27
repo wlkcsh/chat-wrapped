@@ -15,7 +15,7 @@ export function StorySlideView({
 }: StorySlideViewProps) {
   return (
     <article
-      className={`relative flex min-h-[490px] flex-col justify-between overflow-hidden rounded-3xl px-7 py-8 sm:min-h-[530px] sm:px-10 sm:py-9 ${
+      className={`relative flex h-full min-h-[430px] flex-col justify-between overflow-hidden rounded-3xl px-6 py-6 sm:min-h-[455px] sm:px-9 sm:py-7 ${
         isActive ? 'shadow-xl' : 'shadow-sm'
       }`}
       style={{ backgroundColor: slide.bg, color: slide.fg }}
@@ -25,7 +25,7 @@ export function StorySlideView({
         className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/[0.06]"
       />
 
-      <div className="relative z-10 flex flex-1 flex-col gap-5">
+      <div className="relative z-10 flex flex-1 flex-col gap-4">
         {totalSlides > 1 && (
           <div aria-hidden="true" className="flex items-center gap-1.5">
             {Array.from({ length: totalSlides }).map((_, idx) => (
@@ -46,25 +46,25 @@ export function StorySlideView({
           <p className="text-sm font-semibold" style={{ color: slide.muted }}>
             {slide.title}
           </p>
-          <h2 className="mt-1.5 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+          <h2 className="mt-1 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">
             {slide.headline}
           </h2>
-          <p className="mt-2 max-w-xl text-sm sm:text-base" style={{ color: slide.muted }}>
+          <p className="mt-1.5 max-w-xl text-sm sm:text-base" style={{ color: slide.muted }}>
             {slide.subtitle}
           </p>
         </div>
 
-        <div className="border-t pt-5" style={{ borderColor: slide.barTrack }}>
-          <div className="font-display tabular-nums text-5xl font-extrabold tracking-tight sm:text-6xl">
+        <div className="border-t pt-4" style={{ borderColor: slide.barTrack }}>
+          <div className="font-display tabular-nums text-4xl font-extrabold tracking-tight sm:text-5xl">
             {slide.bigValue}
           </div>
-          <p className="mt-1 text-sm sm:text-base" style={{ color: slide.muted }}>
+          <p className="mt-1 text-sm" style={{ color: slide.muted }}>
             {slide.bigLabel}
           </p>
         </div>
 
         {slide.rows.length > 0 && (
-          <ul className="space-y-3.5">
+          <ul className="space-y-3">
             {slide.rows.map((row) => (
               <li key={row.label}>
                 <div className="flex items-baseline justify-between gap-4 text-sm sm:text-[15px]">
@@ -106,7 +106,7 @@ export function StorySlideView({
         )}
       </div>
 
-      <p className="relative z-10 pt-5 text-xs sm:text-sm" style={{ color: slide.muted }}>
+      <p className="relative z-10 pt-4 text-xs sm:text-sm" style={{ color: slide.muted }}>
         {slide.footnote}
       </p>
     </article>

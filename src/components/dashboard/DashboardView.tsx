@@ -3,6 +3,7 @@ import type { ChatReport, WordSearchResult } from '../../types/chat';
 import { AwardsGrid } from './AwardsGrid';
 import { ComedySection } from './ComedySection';
 import { DashboardFilterBar } from './DashboardFilterBar';
+import { ExtrasBentoSection } from './ExtrasBentoSection';
 import { LeaderboardTable } from './LeaderboardTable';
 import { OverviewStrip } from './OverviewStrip';
 import { buildParticipantColorMap } from './participantPalette';
@@ -66,6 +67,12 @@ export function DashboardView({
 
       <ComedySection
         comedy={report.comedy}
+        colorMap={colorMap}
+        spotlightSender={spotlightSender}
+      />
+
+      <ExtrasBentoSection
+        extras={report.extras}
         colorMap={colorMap}
         spotlightSender={spotlightSender}
       />

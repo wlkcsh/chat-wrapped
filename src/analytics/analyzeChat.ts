@@ -5,10 +5,12 @@ import type {
   LaughterSummary,
   ParsedChat,
   ParticipantSummary,
+  SocialExtrasSummary,
   TimingSummary,
 } from '../types/chat';
 import { buildAwards } from './awards';
 import { analyzeComedy } from './comedy';
+import { analyzeExtras } from './extras';
 import { analyzeLaughter, detectLaughter } from './laughter';
 import { analyzeStarters } from './starters';
 import { analyzeTiming } from './timing';
@@ -56,6 +58,7 @@ export interface PreparedChatData {
   laughter: LaughterSummary;
   comedy: ComedySummary;
   timing: TimingSummary;
+  extras: SocialExtrasSummary;
 }
 
 export function prepareChat(parsed: ParsedChat): PreparedChatData {
@@ -126,8 +129,9 @@ export function prepareChat(parsed: ParsedChat): PreparedChatData {
   }
 
   const laughter = analyzeLaughter(messages, laughDetections, msgCounts);
-  const comedy = analyzeComedy(messages, laughFlags, msgCounts);
+  const comedy = analyzeComedy(messages, laughFlags, msgCounts, laughDetections);
   const timing = analyzeTiming(messages);
+  const extras = analyzeExtras(messages, parsed.groupLore);
 
   const firstTimestampMs = messages[0]?.timestampMs ?? 0;
   const lastTimestampMs = messages[messages.length - 1]?.timestampMs ?? 0;
@@ -158,6 +162,7 @@ export function prepareChat(parsed: ParsedChat): PreparedChatData {
     laughter,
     comedy,
     timing,
+    extras,
   };
 }
 
@@ -165,7 +170,7 @@ export function finalizeChatReport(
   prepared: PreparedChatData,
   options: AnalysisOptions,
 ): ChatReport {
-  const { parsed, participants, laughter, comedy, timing } = prepared;
+  const { parsed, participants, laughter, comedy, timing, extras } = prepared;
   const messages = parsed.messages;
 
   const starters = analyzeStarters(messages, options.gapHours, participants);
@@ -206,7 +211,7 @@ export function finalizeChatReport(
     })
     .sort((a, b) => b.messages - a.messages);
 
-  const awards = buildAwards(participantSummaries, starters, laughter, comedy, timing);
+  const awards = buildAwards(participantSummaries, starters, laughter, comedy, timing, 'en', extras);
 
   return {
     meta: {
@@ -232,6 +237,7 @@ export function finalizeChatReport(
     timing,
     participants: participantSummaries,
     awards,
+    extras,
   };
 }
 

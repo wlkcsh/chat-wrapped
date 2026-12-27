@@ -66,8 +66,8 @@ export function useFluidCarousel(slideCount: number, onIndexChange: (idx: number
       if (!card) continue;
       const dist = Math.abs(i * step - pos) / step;
       const t = Math.min(1, dist);
-      const scale = 1 - t * 0.09;
-      const opacity = 1 - t * 0.52;
+      const scale = 1 - t * 0.08;
+      const opacity = 1 - t * 0.38;
       card.style.transform = `scale(${scale.toFixed(4)})`;
       card.style.opacity = opacity.toFixed(3);
     }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { formatDurationShort, formatNumber } from '../../analytics/format';
+import { formatDurationShort, formatNumber, formatSharePct } from '../../analytics/format';
 import { useI18n } from '../../i18n/I18nContext';
 import type { ParticipantSummary } from '../../types/chat';
 import { FALLBACK_COLOR, PersonAvatar, type ParticipantColor } from './participantPalette';
@@ -111,7 +111,9 @@ export function LeaderboardTable({
                   </td>
                   <td className="tabular-nums py-3 px-2 text-right font-medium text-[var(--color-ink)]">
                     {formatNumber(p.messages, locale)}{' '}
-                    <span className="text-xs text-[var(--color-ink-muted)]">({p.sharePct}%)</span>
+                    <span className="text-xs text-[var(--color-ink-muted)]">
+                      ({formatSharePct(p.messages, p.sharePct)})
+                    </span>
                   </td>
                   <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
                     {p.avgWordsPerMsg}
