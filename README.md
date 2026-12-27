@@ -55,6 +55,11 @@ Import the repository in Vercel with default **Vite** settings (`pnpm build`, ou
 
 It also uses `base: './'`, so it works cleanly on GitHub Pages or Netlify if you ever self-host elsewhere.
 
+## Feedback & Contact
+
+- Telegram: [@wlkcsh](https://t.me/wlkcsh)
+- GitHub: [@wlkcsh](https://github.com/wlkcsh)
+
 ## License
 
 MIT

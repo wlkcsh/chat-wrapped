@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { ChatPickerModal } from './components/ChatPickerModal';
 import { DashboardView } from './components/dashboard/DashboardView';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PrivacyModal } from './components/PrivacyModal';
 import { ReportHeader, type ReportMode } from './components/ReportHeader';
 import { UploadStage } from './components/UploadStage';
 import { WrappedDeck } from './components/wrapped/WrappedDeck';
 import { createDemoExportFile } from './data/demoChat';
-import { useI18n } from './i18n/I18nContext';
 import { useChatAnalyzer } from './worker/useChatAnalyzer';
 
 export function App() {
-  const { t } = useI18n();
   const analyzer = useChatAnalyzer();
   const [mode, setMode] = useState<ReportMode>('wrapped');
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -81,12 +80,7 @@ export function App() {
         </div>
       )}
 
-      <footer className="mt-auto border-t border-[var(--color-border)] bg-[var(--color-canvas)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-[var(--color-ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>{t.footer.privacyNote}</p>
-          <p>{t.footer.languagesNote}</p>
-        </div>
-      </footer>
+      <Footer />
 
       <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
 

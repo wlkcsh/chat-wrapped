@@ -289,6 +289,8 @@ export interface TranslationDictionary {
   footer: {
     privacyNote: string;
     languagesNote: string;
+    feedbackLabel: string;
+    feedbackAria: string;
   };
   pngFooter: string;
 }

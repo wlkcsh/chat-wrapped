@@ -332,6 +332,8 @@ export const ru: TranslationDictionary = {
   footer: {
     privacyNote: 'ChatWrapped работает на 100% внутри браузера. Ваши сообщения не покидают устройство.',
     languagesNote: 'Поддержка английского, русского и каракалпакского языков.',
+    feedbackLabel: 'Отзывы и идеи',
+    feedbackAria: 'Ссылки для обратной связи',
   },
   pngFooter: 'Собрано локально в вашем браузере',
 };
