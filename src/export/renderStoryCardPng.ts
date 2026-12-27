@@ -164,16 +164,45 @@ export async function renderStoryCardPng(
   ctx.fillText(credit, CANVAS_W - PAD_X, CANVAS_H - 52);
   ctx.textAlign = 'left';
 
+  const filename = `${fileSlug}-${slide.id}.png`;
+
   await new Promise<void>((resolve) => {
-    canvas.toBlob((blob) => {
+    canvas.toBlob(async (blob) => {
       if (!blob) {
         resolve();
         return;
       }
+
+      const isTouchDevice =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches;
+
+      if (
+        isTouchDevice &&
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function'
+      ) {
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: slide.title });
+            resolve();
+            return;
+          } catch (err) {
+            if (err instanceof DOMException && err.name === 'AbortError') {
+              resolve();
+              return;
+            }
+          }
+        }
+      }
+
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${fileSlug}-${slide.id}.png`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

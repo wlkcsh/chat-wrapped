@@ -112,7 +112,7 @@ export function StoryControlDock({
             id={listboxId}
             role="listbox"
             aria-label={t.wrapped.chaptersAria}
-            className="popover-materialize-up absolute bottom-full left-1/2 z-40 mb-2 w-64 -translate-x-1/2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-xl"
+            className="popover-materialize-up absolute bottom-full left-1/2 z-40 mb-2 max-h-[60dvh] w-[min(16rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-xl"
           >
             {slides.map((slide, idx) => {
               const active = idx === activeIndex;

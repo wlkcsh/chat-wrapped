@@ -19,7 +19,7 @@ export function ExportGuideSection() {
         <div
           role="tablist"
           aria-label={t.exportGuide.tablistAria}
-          className="inline-flex w-fit rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-1"
+          className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-1"
         >
           {KEYS.map((key) => {
             const selected = key === active;
@@ -30,7 +30,7 @@ export function ExportGuideSection() {
                 type="button"
                 aria-selected={selected}
                 onClick={() => setActive(key)}
-                className={`cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                className={`shrink-0 cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
                   selected
                     ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm'
                     : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'

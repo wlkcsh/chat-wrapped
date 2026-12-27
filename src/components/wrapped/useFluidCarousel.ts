@@ -88,6 +88,16 @@ export function useFluidCarousel(slideCount: number, onIndexChange: (idx: number
       onIndexChangeRef.current(clampedIdx);
 
       stopSpring();
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) {
+        posRef.current = targetRef.current;
+        velRef.current = 0;
+        applyPresentation();
+        return;
+      }
       lastTimeRef.current = performance.now();
 
       const stiffness = 260;

@@ -33,14 +33,15 @@ export function Header({ onOpenPrivacy, showGuideLink }: HeaderProps) {
           )}
           <button
             type="button"
+            aria-label={t.header.privacyProof}
             onClick={onOpenPrivacy}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-medium text-[var(--color-ink-muted)] transition-colors duration-150 hover:text-[var(--color-ink)]"
+            className="inline-flex min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[var(--color-ink-muted)] transition-colors duration-150 hover:text-[var(--color-ink)] sm:min-h-0 sm:min-w-0 sm:px-0"
           >
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            <Lock className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{t.header.privacyProof}</span>
           </button>
           <a
-            href="https://github.com"
+            href="https://github.com/wlkcsh/chat-wrapped"
             target="_blank"
             rel="noreferrer"
             className="hidden shrink-0 text-sm font-medium text-[var(--color-ink-muted)] transition-colors duration-150 hover:text-[var(--color-ink)] sm:inline"

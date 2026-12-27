@@ -49,9 +49,11 @@ pnpm build     # Build production bundle into dist/
 pnpm preview   # Preview production build with strict CSP active
 ```
 
-## Deploying to GitHub Pages
+## Deploying on Vercel
 
-This repo includes `.github/workflows/deploy.yml` configured with `base: './'` so it deploys cleanly to any GitHub Pages subpath. Simply enable **Settings -> Pages -> Source: GitHub Actions** and push to `main`.
+Import the repository in Vercel with default **Vite** settings (`pnpm build`, output directory `dist`). The included `vercel.json` serves HTTP-level privacy headers (`connect-src 'none'`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`) and immutable caching for built assets.
+
+It also uses `base: './'`, so it works cleanly on GitHub Pages or Netlify if you ever self-host elsewhere.
 
 ## License
 

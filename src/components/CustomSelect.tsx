@@ -132,7 +132,7 @@ export function CustomSelect<T extends string | number>({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className="popover-materialize-down absolute right-0 z-40 mt-1.5 min-w-[112px] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-lg"
+          className="popover-materialize-down absolute left-0 z-40 mt-1.5 min-w-[112px] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-lg sm:left-auto sm:right-0"
         >
           {options.map((option, idx) => {
             const isSelected = option.value === value;
