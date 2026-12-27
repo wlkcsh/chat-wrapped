@@ -2,6 +2,7 @@ import { formatDurationShort, formatShortDate } from '../../analytics/format';
 import { useI18n } from '../../i18n/I18nContext';
 import type { SocialExtrasSummary } from '../../types/chat';
 import { FALLBACK_COLOR, PersonAvatar, type ParticipantColor } from './participantPalette';
+import { StickersBentoCard } from './StickersBentoCard';
 
 interface ExtrasBentoSectionProps {
   extras: SocialExtrasSummary;
@@ -21,17 +22,25 @@ export function ExtrasBentoSection({
   const hasReactions = extras.reactions.totalReactions > 0;
   const hasLinks = extras.links.totalLinks > 0;
   const hasVoice = extras.voiceDurationBySender.length > 0;
+  const hasStickers = extras.stickers.totalStickers > 0;
   const hasLore =
     extras.groupLore.titleHistory.length > 0 ||
     extras.groupLore.photoChanges > 0 ||
     extras.groupLore.pinEvents > 0;
 
-  if (!hasReplies && !hasReactions && !hasLinks && !hasVoice && !hasLore) {
+  if (!hasReplies && !hasReactions && !hasLinks && !hasVoice && !hasStickers && !hasLore) {
     return null;
   }
 
   return (
     <section className="grid gap-4 lg:grid-cols-2">
+      {hasStickers && (
+        <StickersBentoCard
+          stickers={extras.stickers}
+          colorMap={colorMap}
+          spotlightSender={spotlightSender}
+        />
+      )}
       {hasReplies && (
         <div className="bento-card p-5 sm:p-6">
           <h2 className="font-display text-lg font-bold tracking-tight text-[var(--color-ink)]">

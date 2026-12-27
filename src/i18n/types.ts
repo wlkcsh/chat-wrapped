@@ -96,6 +96,7 @@ export interface TranslationDictionary {
       comedy: string;
       laughter: string;
       vocabulary: string;
+      stickers: string;
       rhythm: string;
       speed: string;
       awards: string;
@@ -127,6 +128,12 @@ export interface TranslationDictionary {
       vocabBigLabel: string;
       vocabTopEmojis: (emojis: string) => string;
       vocabFootnote: string;
+      stickersTitle: string;
+      stickersSubtitle: (pct: number, favoriteEmoji?: string) => string;
+      stickersBigLabel: (count: number, total: number) => string;
+      stickersFavEmoji: (emoji: string) => string;
+      stickersTopVibes: (emojis: string) => string;
+      stickersFootnote: string;
       rhythmTitle: string;
       rhythmPeakHeadline: (weekdayPlural: string, hour: string) => string;
       rhythmBusiestSub: (dateKey: string, count: number) => string;
@@ -260,6 +267,7 @@ export interface TranslationDictionary {
       laughs: string;
       jokesLanded: string;
       medianReply: string;
+      stickers: string;
       media: string;
       na: string;
     };
@@ -284,6 +292,9 @@ export interface TranslationDictionary {
       groupLoreTitle: string;
       photoChanges: (n: number) => string;
       pinEvents: (n: number) => string;
+      stickersTitle: string;
+      stickersTotal: (n: number) => string;
+      topStickerVibes: string;
     };
   };
   footer: {

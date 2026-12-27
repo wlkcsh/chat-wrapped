@@ -18,6 +18,7 @@ type SortKey =
   | 'laughMessages'
   | 'jokesLanded'
   | 'medianReplyMs'
+  | 'stickerCount'
   | 'mediaCount';
 
 export function LeaderboardTable({
@@ -37,6 +38,7 @@ export function LeaderboardTable({
     { key: 'laughMessages', label: d.laughs },
     { key: 'jokesLanded', label: d.jokesLanded },
     { key: 'medianReplyMs', label: d.medianReply },
+    { key: 'stickerCount', label: d.stickers },
     { key: 'mediaCount', label: d.media },
   ];
 
@@ -61,7 +63,7 @@ export function LeaderboardTable({
         {d.heading}
       </h2>
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[740px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)]">
               <th className="py-2.5 pr-4 text-xs font-semibold text-[var(--color-ink-muted)]">
@@ -129,6 +131,9 @@ export function LeaderboardTable({
                   </td>
                   <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
                     {p.medianReplyMs !== null ? formatDurationShort(p.medianReplyMs, locale) : d.na}
+                  </td>
+                  <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
+                    {formatNumber(p.stickerCount, locale)}
                   </td>
                   <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
                     {p.mediaCount}

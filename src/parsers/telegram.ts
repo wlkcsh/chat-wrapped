@@ -107,6 +107,7 @@ function detectTelegramMedia(msg: TelegramMessage): MediaKind | undefined {
         return 'other';
     }
   }
+  if (typeof msg.sticker_emoji === 'string' && msg.sticker_emoji.length > 0) return 'sticker';
   if (msg.photo) return 'photo';
   if (msg.file) return 'file';
   return undefined;

@@ -187,6 +187,40 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
     });
   }
 
+  const topSticker = report.extras.stickers.bySender[0];
+  if (topSticker && report.extras.stickers.totalStickers >= 3) {
+    const maxSt = Math.max(1, topSticker.count);
+    slides.push({
+      id: 'stickers',
+      shortLabel: labels.stickers,
+      title: s.stickersTitle,
+      headline: topSticker.sender,
+      subtitle: s.stickersSubtitle(topSticker.sharePct, topSticker.favoriteEmoji),
+      bigValue: formatNumber(topSticker.count, locale),
+      bigLabel: s.stickersBigLabel(topSticker.count, report.extras.stickers.totalStickers),
+      bg: '#9D174D',
+      fg: '#FFFFFF',
+      muted: '#FCE7F3',
+      barTrack: 'rgba(255,255,255,0.2)',
+      barFill: '#FFFFFF',
+      rows: report.extras.stickers.bySender.slice(0, 4).map((row) => ({
+        label: row.sender,
+        value: `${formatNumber(row.count, locale)} (${formatSharePct(row.count, row.sharePct)})`,
+        pct: (row.count / maxSt) * 100,
+        sublabel: row.favoriteEmoji ? s.stickersFavEmoji(row.favoriteEmoji) : undefined,
+      })),
+      footnote:
+        report.extras.stickers.topEmojis.length > 0
+          ? s.stickersTopVibes(
+              report.extras.stickers.topEmojis
+                .slice(0, 5)
+                .map((e) => e.label)
+                .join(' '),
+            )
+          : s.stickersFootnote,
+    });
+  }
+
   slides.push({
     id: 'rhythm',
     shortLabel: labels.rhythm,

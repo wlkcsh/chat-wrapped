@@ -63,7 +63,12 @@ function detectWhatsAppMedia(text: string): MediaKind | undefined {
   if (lower.includes('image omitted')) return 'photo';
   if (lower.includes('video omitted')) return 'video';
   if (lower.includes('audio omitted') || lower.includes('ptt-')) return 'voice';
-  if (lower.includes('sticker omitted')) return 'sticker';
+  if (
+    lower.includes('sticker omitted') ||
+    (lower.includes('стикер') &&
+      (lower.includes('отсутств') || lower.includes('не прикреп')))
+  )
+    return 'sticker';
   if (lower.includes('gif omitted')) return 'gif';
   return undefined;
 }

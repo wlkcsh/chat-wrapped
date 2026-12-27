@@ -207,6 +207,26 @@ export function buildAwards(
         accent: '#B45309',
       });
     }
+
+    const topSticker = extras.stickers.bySender[0];
+    if (topSticker && topSticker.count >= 5) {
+      awards.push({
+        id: 'sticker-king',
+        title: isRu ? 'Мастер стикеров' : 'Sticker Addict',
+        winner: topSticker.sender,
+        headlineStat: isRu
+          ? `${topSticker.count} ${ruPlural(topSticker.count, 'стикер', 'стикера', 'стикеров')}`
+          : `${topSticker.count} stickers`,
+        detail: isRu
+          ? topSticker.favoriteEmoji
+            ? `Отправляет ${topSticker.sharePct}% всех стикеров, любимая эмоция: ${topSticker.favoriteEmoji}.`
+            : `Отправляет ${topSticker.sharePct}% всех стикеров в чате.`
+          : topSticker.favoriteEmoji
+            ? `Sent ${topSticker.sharePct}% of all stickers, favorite vibe: ${topSticker.favoriteEmoji}.`
+            : `Sent ${topSticker.sharePct}% of all stickers in this chat.`,
+        accent: '#C026D3',
+      });
+    }
   }
 
   return awards;

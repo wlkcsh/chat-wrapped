@@ -129,6 +129,7 @@ export const en: TranslationDictionary = {
       comedy: 'Comedy',
       laughter: 'Laughter',
       vocabulary: 'Words',
+      stickers: 'Stickers',
       rhythm: 'Rhythm',
       speed: 'Speed',
       awards: 'Awards',
@@ -161,6 +162,15 @@ export const en: TranslationDictionary = {
       vocabBigLabel: 'times typed in this chat',
       vocabTopEmojis: (emojis) => `Top emojis: ${emojis}`,
       vocabFootnote: 'URLs are stripped automatically before counting words',
+      stickersTitle: 'Who sends stickers most',
+      stickersSubtitle: (pct, emoji) =>
+        emoji
+          ? `Sent ${pct}% of all stickers, favorite vibe: ${emoji}`
+          : `Sent ${pct}% of all stickers in this chat`,
+      stickersBigLabel: (_count, total) => `stickers out of ${total} total`,
+      stickersFavEmoji: (emoji) => `Favorite: ${emoji}`,
+      stickersTopVibes: (emojis) => `Top sticker moods: ${emojis}`,
+      stickersFootnote: 'Counted across all sticker messages in this chat',
       rhythmTitle: 'When the chat wakes up',
       rhythmPeakHeadline: (weekdayPlural, hour) => `${weekdayPlural} at ${hour}`,
       rhythmBusiestSub: (dateKey, count) => `Busiest single day: ${dateKey} (${count} msgs)`,
@@ -297,6 +307,7 @@ export const en: TranslationDictionary = {
       laughs: 'Laughs',
       jokesLanded: 'Jokes landed',
       medianReply: 'Median reply',
+      stickers: 'Stickers',
       media: 'Media',
       na: 'N/A',
     },
@@ -321,6 +332,9 @@ export const en: TranslationDictionary = {
       groupLoreTitle: 'Group title history',
       photoChanges: (n) => `${n} photo ${n === 1 ? 'change' : 'changes'}`,
       pinEvents: (n) => `${n} pinned`,
+      stickersTitle: 'Who sends stickers most',
+      stickersTotal: (n) => `${n} ${n === 1 ? 'sticker' : 'stickers'}`,
+      topStickerVibes: 'Top sticker moods',
     },
   },
   footer: {

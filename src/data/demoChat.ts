@@ -9,6 +9,7 @@ interface DemoRawMessage {
   text: string;
   reply_to_message_id?: number;
   media_type?: 'voice_message' | 'sticker';
+  sticker_emoji?: string;
   photo?: string;
 }
 
@@ -18,6 +19,7 @@ interface SessionLine {
   offsetMin: number;
   replyOffset?: number;
   media?: 'voice_message' | 'sticker' | 'photo';
+  stickerEmoji?: string;
 }
 
 const SESSION_TEMPLATES: SessionLine[][] = [
@@ -82,7 +84,7 @@ const SESSION_TEMPLATES: SessionLine[][] = [
     { sender: 'Timur', text: 'WAIT DID EVERYONE SEE THAT GROUP PHOTO?', offsetMin: 0, media: 'photo' },
     { sender: 'Alisher', text: 'хахахах у меня глаза закрыты на каждом кадре', offsetMin: 2, replyOffset: -1 },
     { sender: 'Dana', text: 'Мен просто моргнула в момент вспышки 😂', offsetMin: 3 },
-    { sender: 'Timur', text: 'Classic group photo energy', offsetMin: 5, media: 'sticker' },
+    { sender: 'Timur', text: 'Classic group photo energy', offsetMin: 5, media: 'sticker', stickerEmoji: '💀' },
     { sender: 'Alisher', text: 'Следующий раз берем штатив и делаем 50 дублей', offsetMin: 8 },
   ],
 ];
@@ -142,6 +144,9 @@ export function buildDemoTelegramJson(): string {
 
       if (line.media === 'voice_message' || line.media === 'sticker') {
         entry.media_type = line.media;
+        if (line.stickerEmoji) {
+          entry.sticker_emoji = line.stickerEmoji;
+        }
       } else if (line.media === 'photo') {
         entry.photo = `photo_${id}.jpg`;
       }

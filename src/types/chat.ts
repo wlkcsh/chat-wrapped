@@ -243,6 +243,19 @@ export interface TopReactedMessage {
   emojis: string[];
 }
 
+export interface StickerSenderStat {
+  sender: string;
+  count: number;
+  sharePct: number;
+  favoriteEmoji?: string;
+}
+
+export interface StickersSummary {
+  totalStickers: number;
+  bySender: StickerSenderStat[];
+  topEmojis: CountItem[];
+}
+
 export interface SocialExtrasSummary {
   replyPairs: ReplyPairStat[];
   reactions: {
@@ -258,6 +271,7 @@ export interface SocialExtrasSummary {
   };
   voiceDurationBySender: Array<{ sender: string; totalSeconds: number; count: number }>;
   editedBySender: Array<{ sender: string; count: number }>;
+  stickers: StickersSummary;
   groupLore: GroupLoreSummary;
 }
 

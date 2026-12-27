@@ -134,5 +134,14 @@ describe('real Telegram export accuracy fixes', () => {
     expect(report.extras.voiceDurationBySender).toEqual([
       { sender: 'Алтай Новый', totalSeconds: 75, count: 1 },
     ]);
+    // Stickers leaderboard & top moods tracked accurately
+    expect(report.extras.stickers.totalStickers).toBe(1);
+    expect(report.extras.stickers.bySender[0]).toEqual({
+      sender: 'ToBi',
+      count: 1,
+      sharePct: 100,
+      favoriteEmoji: '🤓',
+    });
+    expect(report.extras.stickers.topEmojis).toEqual([{ label: '🤓', count: 1 }]);
   });
 });

@@ -130,6 +130,7 @@ export const ru: TranslationDictionary = {
       comedy: 'Шутки',
       laughter: 'Смех',
       vocabulary: 'Слова',
+      stickers: 'Стикеры',
       rhythm: 'Ритм',
       speed: 'Скорость',
       awards: 'Титулы',
@@ -163,6 +164,16 @@ export const ru: TranslationDictionary = {
       vocabBigLabel: 'раз было написано в этом чате',
       vocabTopEmojis: (emojis) => `Топ эмодзи: ${emojis}`,
       vocabFootnote: 'Ссылки автоматически убираются перед подсчётом слов',
+      stickersTitle: 'Кто чаще кидает стикеры',
+      stickersSubtitle: (pct, emoji) =>
+        emoji
+          ? `Отправляет ${pct}% всех стикеров, любимая эмоция: ${emoji}`
+          : `Отправляет ${pct}% всех стикеров в чате`,
+      stickersBigLabel: (count, total) =>
+        `${ruPlural(count, 'стикер', 'стикера', 'стикеров')} из ${total}`,
+      stickersFavEmoji: (emoji) => `Любимый: ${emoji}`,
+      stickersTopVibes: (emojis) => `Топ эмоций стикеров: ${emojis}`,
+      stickersFootnote: 'Считаются все отправленные стикеры в этом чате',
       rhythmTitle: 'Когда чат оживает',
       rhythmPeakHeadline: (weekdayPlural, hour) => `${weekdayPlural} в ${hour}`,
       rhythmBusiestSub: (dateKey, count) => `Самый активный день: ${dateKey} (${count} сообщ.)`,
@@ -303,6 +314,7 @@ export const ru: TranslationDictionary = {
       laughs: 'Смех',
       jokesLanded: 'Шуток зашло',
       medianReply: 'Ответ',
+      stickers: 'Стикеры',
       media: 'Медиа',
       na: 'Н/Д',
     },
@@ -327,6 +339,9 @@ export const ru: TranslationDictionary = {
       groupLoreTitle: 'История названий группы',
       photoChanges: (n) => `${n} ${ruPlural(n, 'смена фото', 'смены фото', 'смен фото')}`,
       pinEvents: (n) => `${n} ${ruPlural(n, 'закреп', 'закрепа', 'закрепов')}`,
+      stickersTitle: 'Кто чаще кидает стикеры',
+      stickersTotal: (n) => `${n} ${ruPlural(n, 'стикер', 'стикера', 'стикеров')}`,
+      topStickerVibes: 'Топ эмоций стикеров',
     },
   },
   footer: {

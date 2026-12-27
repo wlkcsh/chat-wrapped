@@ -1,8 +1,10 @@
 import type {
+  CountItem,
   GroupLoreSummary,
   NormalizedMessage,
   ReplyPairStat,
   SocialExtrasSummary,
+  StickerSenderStat,
   TopReactedMessage,
 } from '../types/chat';
 
@@ -62,6 +64,11 @@ export function analyzeExtras(
 
   const voiceDuration = new Map<string, { totalSeconds: number; count: number }>();
   const editedCounts = new Map<string, number>();
+
+  let totalStickers = 0;
+  const stickersBySender = new Map<string, number>();
+  const stickerEmojiCounts = new Map<string, number>();
+  const senderStickerEmojis = new Map<string, Map<string, number>>();
 
   for (let i = 0; i < messages.length; i += 1) {
     const msg = messages[i];
@@ -157,6 +164,22 @@ export function analyzeExtras(
     if (msg.isEdited || (msg.text && TYPO_CORRECTION_REGEX.test(msg.text.trim()))) {
       editedCounts.set(sender, (editedCounts.get(sender) ?? 0) + 1);
     }
+
+    // 6. Stickers
+    if (msg.mediaType === 'sticker') {
+      totalStickers += 1;
+      stickersBySender.set(sender, (stickersBySender.get(sender) ?? 0) + 1);
+      const sEmoji = msg.stickerEmoji?.trim();
+      if (sEmoji) {
+        stickerEmojiCounts.set(sEmoji, (stickerEmojiCounts.get(sEmoji) ?? 0) + 1);
+        let seMap = senderStickerEmojis.get(sender);
+        if (!seMap) {
+          seMap = new Map<string, number>();
+          senderStickerEmojis.set(sender, seMap);
+        }
+        seMap.set(sEmoji, (seMap.get(sEmoji) ?? 0) + 1);
+      }
+    }
   }
 
   const replyPairs = Array.from(pairCounts.values())
@@ -202,6 +225,27 @@ export function analyzeExtras(
     .map(([sender, count]) => ({ sender, count }))
     .sort((a, b) => b.count - a.count);
 
+  const stickerSenders: StickerSenderStat[] = Array.from(stickersBySender.entries())
+    .map(([sender, count]) => {
+      const seMap = senderStickerEmojis.get(sender);
+      const favoriteEmoji =
+        seMap && seMap.size > 0
+          ? Array.from(seMap.entries()).sort((a, b) => b[1] - a[1])[0][0]
+          : undefined;
+      return {
+        sender,
+        count,
+        sharePct: totalStickers > 0 ? Number(((count / totalStickers) * 100).toFixed(1)) : 0,
+        favoriteEmoji,
+      };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  const topStickerEmojis: CountItem[] = Array.from(stickerEmojiCounts.entries())
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+
   return {
     replyPairs,
     reactions: {
@@ -217,6 +261,11 @@ export function analyzeExtras(
     },
     voiceDurationBySender,
     editedBySender,
+    stickers: {
+      totalStickers,
+      bySender: stickerSenders,
+      topEmojis: topStickerEmojis,
+    },
     groupLore: groupLore ?? EMPTY_LORE,
   };
 }
