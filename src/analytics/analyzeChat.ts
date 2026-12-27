@@ -1,33 +1,73 @@
 import type {
   AnalysisOptions,
   ChatReport,
+  ComedySummary,
+  LaughterSummary,
   ParsedChat,
   ParticipantSummary,
+  TimingSummary,
 } from '../types/chat';
 import { buildAwards } from './awards';
 import { analyzeComedy } from './comedy';
 import { analyzeLaughter, detectLaughter } from './laughter';
 import { analyzeStarters } from './starters';
 import { analyzeTiming } from './timing';
-import { computeVocabulary, countUrls, tokenizeWords } from './tokenizer';
+import { computeVocabularyFromPrepared, countUrls, extractEmojis, tokenizeWords } from './tokenizer';
 
 function isMostlyCaps(text: string): boolean {
-  const letters = text.match(/\p{L}/gu);
-  if (!letters || letters.length < 5) return false;
-  let upper = 0;
-  for (const ch of letters) {
-    if (ch === ch.toUpperCase() && ch !== ch.toLowerCase()) {
-      upper += 1;
+  if (text.length < 5) return false;
+  const lowered = text.toLowerCase();
+  if (lowered === text) return false;
+
+  let letterCount = 0;
+  let upperCount = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const lo = lowered[i];
+    if (ch !== lo) {
+      letterCount += 1;
+      upperCount += 1;
+    } else if (ch !== ch.toUpperCase()) {
+      letterCount += 1;
     }
   }
-  return upper / letters.length >= 0.75;
+  return letterCount >= 5 && upperCount / letterCount >= 0.75;
 }
 
-export function analyzeChat(parsed: ParsedChat, options: AnalysisOptions): ChatReport {
+export interface PreparedChatData {
+  parsed: ParsedChat;
+  participants: string[];
+  tokensByMessage: string[][];
+  emojisByMessage: string[][];
+  msgCounts: Map<string, number>;
+  wordCounts: Map<string, number>;
+  questions: Map<string, number>;
+  caps: Map<string, number>;
+  media: Map<string, number>;
+  voices: Map<string, number>;
+  stickers: Map<string, number>;
+  links: Map<string, number>;
+  totalWords: number;
+  totalCharacters: number;
+  activeDays: number;
+  spanDays: number;
+  firstTimestampMs: number;
+  lastTimestampMs: number;
+  laughter: LaughterSummary;
+  comedy: ComedySummary;
+  timing: TimingSummary;
+}
+
+export function prepareChat(parsed: ParsedChat): PreparedChatData {
   const messages = parsed.messages;
   const participants = Array.from(
     new Set([...parsed.participants, ...messages.map((m) => m.sender)]),
   );
+
+  const tokensByMessage: string[][] = new Array(messages.length);
+  const emojisByMessage: string[][] = new Array(messages.length);
+  const laughDetections = new Array(messages.length);
+  const laughFlags = new Array<boolean>(messages.length);
 
   const msgCounts = new Map<string, number>();
   const wordCounts = new Map<string, number>();
@@ -37,34 +77,42 @@ export function analyzeChat(parsed: ParsedChat, options: AnalysisOptions): ChatR
   const voices = new Map<string, number>();
   const stickers = new Map<string, number>();
   const links = new Map<string, number>();
-  const uniqueDays = new Set<string>();
+  const uniqueDays = new Set<number>();
 
   let totalWords = 0;
   let totalCharacters = 0;
 
-  const laughDetections = messages.map((m) => detectLaughter(m.text));
-  const laughFlags = laughDetections.map((d) => d.isLaugh);
-
-  for (const msg of messages) {
+  for (let i = 0; i < messages.length; i += 1) {
+    const msg = messages[i];
     const s = msg.sender;
     msgCounts.set(s, (msgCounts.get(s) ?? 0) + 1);
 
-    if (msg.text) {
-      totalCharacters += msg.text.length;
-      const w = tokenizeWords(msg.text).length;
-      totalWords += w;
-      wordCounts.set(s, (wordCounts.get(s) ?? 0) + w);
+    const text = msg.text;
+    const det = detectLaughter(text);
+    laughDetections[i] = det;
+    laughFlags[i] = det.isLaugh;
 
-      if (msg.text.includes('?')) {
+    if (text) {
+      totalCharacters += text.length;
+      const tokens = tokenizeWords(text);
+      tokensByMessage[i] = tokens;
+      emojisByMessage[i] = extractEmojis(text);
+      totalWords += tokens.length;
+      wordCounts.set(s, (wordCounts.get(s) ?? 0) + tokens.length);
+
+      if (text.includes('?')) {
         questions.set(s, (questions.get(s) ?? 0) + 1);
       }
-      if (isMostlyCaps(msg.text)) {
+      if (isMostlyCaps(text)) {
         caps.set(s, (caps.get(s) ?? 0) + 1);
       }
-      const u = countUrls(msg.text);
+      const u = countUrls(text);
       if (u > 0) {
         links.set(s, (links.get(s) ?? 0) + u);
       }
+    } else {
+      tokensByMessage[i] = [];
+      emojisByMessage[i] = [];
     }
 
     if (msg.hasMedia) {
@@ -74,14 +122,59 @@ export function analyzeChat(parsed: ParsedChat, options: AnalysisOptions): ChatR
     }
 
     const dt = new Date(msg.timestampMs);
-    uniqueDays.add(`${dt.getFullYear()}-${dt.getMonth() + 1}-${dt.getDate()}`);
+    uniqueDays.add(dt.getFullYear() * 10000 + dt.getMonth() * 100 + dt.getDate());
   }
 
-  const starters = analyzeStarters(messages, options.gapHours, participants);
   const laughter = analyzeLaughter(messages, laughDetections, msgCounts);
   const comedy = analyzeComedy(messages, laughFlags, msgCounts);
-  const vocabulary = computeVocabulary(messages, options.includeStopwords);
   const timing = analyzeTiming(messages);
+
+  const firstTimestampMs = messages[0]?.timestampMs ?? 0;
+  const lastTimestampMs = messages[messages.length - 1]?.timestampMs ?? 0;
+  const spanDays =
+    firstTimestampMs && lastTimestampMs
+      ? Math.max(1, Math.round((lastTimestampMs - firstTimestampMs) / 86_400_000) + 1)
+      : 0;
+
+  return {
+    parsed,
+    participants,
+    tokensByMessage,
+    emojisByMessage,
+    msgCounts,
+    wordCounts,
+    questions,
+    caps,
+    media,
+    voices,
+    stickers,
+    links,
+    totalWords,
+    totalCharacters,
+    activeDays: uniqueDays.size,
+    spanDays,
+    firstTimestampMs,
+    lastTimestampMs,
+    laughter,
+    comedy,
+    timing,
+  };
+}
+
+export function finalizeChatReport(
+  prepared: PreparedChatData,
+  options: AnalysisOptions,
+): ChatReport {
+  const { parsed, participants, laughter, comedy, timing } = prepared;
+  const messages = parsed.messages;
+
+  const starters = analyzeStarters(messages, options.gapHours, participants);
+  const vocabulary = computeVocabularyFromPrepared(
+    messages,
+    prepared.tokensByMessage,
+    prepared.emojisByMessage,
+    options.includeStopwords,
+  );
 
   const starterMap = new Map(starters.bySender.map((s) => [s.sender, s.count]));
   const laughMap = new Map(laughter.bySender.map((l) => [l.sender, l.laughMessages]));
@@ -91,20 +184,20 @@ export function analyzeChat(parsed: ParsedChat, options: AnalysisOptions): ChatR
   const totalMessages = messages.length;
   const participantSummaries: ParticipantSummary[] = participants
     .map((sender) => {
-      const mCount = msgCounts.get(sender) ?? 0;
-      const wCount = wordCounts.get(sender) ?? 0;
+      const mCount = prepared.msgCounts.get(sender) ?? 0;
+      const wCount = prepared.wordCounts.get(sender) ?? 0;
       return {
         sender,
         messages: mCount,
         sharePct: totalMessages > 0 ? Number(((mCount / totalMessages) * 100).toFixed(1)) : 0,
         words: wCount,
         avgWordsPerMsg: mCount > 0 ? Number((wCount / mCount).toFixed(1)) : 0,
-        questions: questions.get(sender) ?? 0,
-        capsMessages: caps.get(sender) ?? 0,
-        mediaCount: media.get(sender) ?? 0,
-        voiceCount: voices.get(sender) ?? 0,
-        stickerCount: stickers.get(sender) ?? 0,
-        linksCount: links.get(sender) ?? 0,
+        questions: prepared.questions.get(sender) ?? 0,
+        capsMessages: prepared.caps.get(sender) ?? 0,
+        mediaCount: prepared.media.get(sender) ?? 0,
+        voiceCount: prepared.voices.get(sender) ?? 0,
+        stickerCount: prepared.stickers.get(sender) ?? 0,
+        linksCount: prepared.links.get(sender) ?? 0,
         laughMessages: laughMap.get(sender) ?? 0,
         jokesLanded: comedyMap.get(sender) ?? 0,
         sessionsStarted: starterMap.get(sender) ?? 0,
@@ -113,13 +206,6 @@ export function analyzeChat(parsed: ParsedChat, options: AnalysisOptions): ChatR
     })
     .sort((a, b) => b.messages - a.messages);
 
-  const firstTimestampMs = messages[0]?.timestampMs ?? 0;
-  const lastTimestampMs = messages[messages.length - 1]?.timestampMs ?? 0;
-  const spanDays =
-    firstTimestampMs && lastTimestampMs
-      ? Math.max(1, Math.round((lastTimestampMs - firstTimestampMs) / 86_400_000) + 1)
-      : 0;
-
   const awards = buildAwards(participantSummaries, starters, laughter, comedy, timing);
 
   return {
@@ -127,12 +213,12 @@ export function analyzeChat(parsed: ParsedChat, options: AnalysisOptions): ChatR
       chatName: parsed.chatName,
       sourceFormat: parsed.sourceFormat,
       totalMessages,
-      totalWords,
-      totalCharacters,
-      activeDays: uniqueDays.size,
-      spanDays,
-      firstTimestampMs,
-      lastTimestampMs,
+      totalWords: prepared.totalWords,
+      totalCharacters: prepared.totalCharacters,
+      activeDays: prepared.activeDays,
+      spanDays: prepared.spanDays,
+      firstTimestampMs: prepared.firstTimestampMs,
+      lastTimestampMs: prepared.lastTimestampMs,
       participants,
       skippedCount: parsed.skippedCount,
       warnings: parsed.warnings,
@@ -147,4 +233,8 @@ export function analyzeChat(parsed: ParsedChat, options: AnalysisOptions): ChatR
     participants: participantSummaries,
     awards,
   };
+}
+
+export function analyzeChat(parsed: ParsedChat, options: AnalysisOptions): ChatReport {
+  return finalizeChatReport(prepareChat(parsed), options);
 }

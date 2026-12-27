@@ -6,9 +6,12 @@ export interface LaughDetectionResult {
   longestRun: string;
 }
 
-const LAUGH_PATTERNS: Array<{ style: string; regex: RegExp }> = [
+const EMOJI_LAUGH_PATTERNS: Array<{ style: string; regex: RegExp }> = [
   { style: '😂 / 🤣', regex: /[😂🤣😹😆]/g },
   { style: '💀', regex: /[💀☠]/g },
+];
+
+const TEXT_LAUGH_PATTERNS: Array<{ style: string; regex: RegExp }> = [
   {
     style: 'haha / хаха',
     regex:
@@ -23,8 +26,16 @@ const LAUGH_PATTERNS: Array<{ style: string; regex: RegExp }> = [
     regex:
       /(?:^|[^\p{L}])(ржу+|угар\p{L}*|ору+|орал\p{L}*|кулдим|күлдим|кулип|күлип|жарылдым|kuldim|kulip|jarildim)(?=$|[^\p{L}])/giu,
   },
-  { style: ')))', regex: /\){3,}/g },
 ];
+
+const PAREN_LAUGH_REGEX = /\){3,}/g;
+
+function hasNonAscii(text: string): boolean {
+  for (let i = 0; i < text.length; i += 1) {
+    if (text.charCodeAt(i) > 127) return true;
+  }
+  return false;
+}
 
 export function detectLaughter(text: string): LaughDetectionResult {
   if (!text) {
@@ -34,7 +45,7 @@ export function detectLaughter(text: string): LaughDetectionResult {
   let matchedStyle: string | null = null;
   let longestRun = '';
 
-  for (const { style, regex } of LAUGH_PATTERNS) {
+  const scanPattern = (style: string, regex: RegExp): void => {
     regex.lastIndex = 0;
     let match: RegExpExecArray | null = regex.exec(text);
     while (match !== null) {
@@ -47,6 +58,22 @@ export function detectLaughter(text: string): LaughDetectionResult {
       }
       match = regex.exec(text);
     }
+  };
+
+  if (hasNonAscii(text)) {
+    for (let i = 0; i < EMOJI_LAUGH_PATTERNS.length; i += 1) {
+      const p = EMOJI_LAUGH_PATTERNS[i];
+      scanPattern(p.style, p.regex);
+    }
+  }
+
+  for (let i = 0; i < TEXT_LAUGH_PATTERNS.length; i += 1) {
+    const p = TEXT_LAUGH_PATTERNS[i];
+    scanPattern(p.style, p.regex);
+  }
+
+  if (text.includes(')))')) {
+    scanPattern(')))', PAREN_LAUGH_REGEX);
   }
 
   return {

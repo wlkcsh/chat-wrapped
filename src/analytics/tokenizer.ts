@@ -13,32 +13,47 @@ const graphemeSegmenter =
     ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
     : null;
 
+function hasPotentialUrl(text: string): boolean {
+  return (
+    text.includes('http') ||
+    text.includes('www.') ||
+    text.includes('HTTP') ||
+    text.includes('WWW.')
+  );
+}
+
 export function stripUrls(text: string): string {
+  if (!hasPotentialUrl(text)) return text;
   return text.replace(URL_REGEX, ' ');
 }
 
 export function countUrls(text: string): number {
+  if (!hasPotentialUrl(text)) return 0;
   const matches = text.match(URL_REGEX);
   return matches ? matches.length : 0;
 }
 
 export function tokenizeWords(text: string): string[] {
+  if (!text) return [];
   const cleaned = stripUrls(text);
   const rawMatches = cleaned.match(WORD_REGEX);
   if (!rawMatches) return [];
 
   const tokens: string[] = [];
-  for (const raw of rawMatches) {
-    const normalized = raw.toLowerCase().replace(/’/g, "'");
-    if (normalized.length < 2) continue;
-    if (PURE_NUMBER.test(normalized)) continue;
+  for (let i = 0; i < rawMatches.length; i += 1) {
+    const raw = rawMatches[i];
+    if (raw.length < 2) continue;
+    const lowered = raw.toLowerCase();
+    const normalized = lowered.includes('’') ? lowered.replace(/’/g, "'") : lowered;
+    const firstCode = normalized.charCodeAt(0);
+    if (firstCode >= 48 && firstCode <= 57 && PURE_NUMBER.test(normalized)) continue;
     tokens.push(normalized);
   }
   return tokens;
 }
 
 export function extractEmojis(text: string): string[] {
-  if (!text) return [];
+  if (!text || !EMOJI_TEST.test(text)) return [];
   const emojis: string[] = [];
   if (graphemeSegmenter) {
     for (const seg of graphemeSegmenter.segment(text)) {
@@ -69,8 +84,10 @@ function isFilteredOut(token: string, includeStopwords: boolean): boolean {
   return isStopword(token) || REPEATED_LAUGH_WORD.test(token);
 }
 
-export function computeVocabulary(
+export function computeVocabularyFromPrepared(
   messages: NormalizedMessage[],
+  tokensByMessage: string[][],
+  emojisByMessage: string[][],
   includeStopwords: boolean,
 ): VocabularySummary {
   const globalWords = new Map<string, number>();
@@ -83,42 +100,43 @@ export function computeVocabulary(
 
   let totalFilteredWords = 0;
 
-  for (const msg of messages) {
-    if (!msg.text) continue;
-
-    const emojis = extractEmojis(msg.text);
+  for (let i = 0; i < messages.length; i += 1) {
+    const sender = messages[i].sender;
+    const emojis = emojisByMessage[i];
     if (emojis.length > 0) {
-      let sEmojis = senderEmojis.get(msg.sender);
+      let sEmojis = senderEmojis.get(sender);
       if (!sEmojis) {
         sEmojis = new Map<string, number>();
-        senderEmojis.set(msg.sender, sEmojis);
+        senderEmojis.set(sender, sEmojis);
       }
-      for (const emoji of emojis) {
+      for (let e = 0; e < emojis.length; e += 1) {
+        const emoji = emojis[e];
         globalEmojis.set(emoji, (globalEmojis.get(emoji) ?? 0) + 1);
         sEmojis.set(emoji, (sEmojis.get(emoji) ?? 0) + 1);
       }
     }
 
-    const tokens = tokenizeWords(msg.text);
+    const tokens = tokensByMessage[i];
     if (tokens.length === 0) continue;
 
-    let sWords = senderWords.get(msg.sender);
+    let sWords = senderWords.get(sender);
     if (!sWords) {
       sWords = new Map<string, number>();
-      senderWords.set(msg.sender, sWords);
+      senderWords.set(sender, sWords);
     }
 
-    for (const token of tokens) {
+    for (let t = 0; t < tokens.length; t += 1) {
+      const token = tokens[t];
       if (isFilteredOut(token, includeStopwords)) continue;
       globalWords.set(token, (globalWords.get(token) ?? 0) + 1);
       sWords.set(token, (sWords.get(token) ?? 0) + 1);
-      senderWordTotals.set(msg.sender, (senderWordTotals.get(msg.sender) ?? 0) + 1);
+      senderWordTotals.set(sender, (senderWordTotals.get(sender) ?? 0) + 1);
       totalFilteredWords += 1;
     }
 
-    for (let i = 0; i < tokens.length - 1; i += 1) {
-      const a = tokens[i];
-      const b = tokens[i + 1];
+    for (let t = 0; t < tokens.length - 1; t += 1) {
+      const a = tokens[t];
+      const b = tokens[t + 1];
       if (!includeStopwords && (isFilteredOut(a, false) || isFilteredOut(b, false))) {
         continue;
       }
@@ -176,4 +194,13 @@ export function computeVocabulary(
     signatureWordsBySender,
     topEmojisBySender,
   };
+}
+
+export function computeVocabulary(
+  messages: NormalizedMessage[],
+  includeStopwords: boolean,
+): VocabularySummary {
+  const tokensByMessage = messages.map((m) => (m.text ? tokenizeWords(m.text) : []));
+  const emojisByMessage = messages.map((m) => (m.text ? extractEmojis(m.text) : []));
+  return computeVocabularyFromPrepared(messages, tokensByMessage, emojisByMessage, includeStopwords);
 }

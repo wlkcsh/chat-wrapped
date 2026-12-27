@@ -1,10 +1,13 @@
-import { analyzeChat } from '../analytics/analyzeChat';
+import {
+  finalizeChatReport,
+  prepareChat,
+  type PreparedChatData,
+} from '../analytics/analyzeChat';
 import { parseUploadedFiles } from '../parsers/detectAndParse';
 import type {
   AnalysisOptions,
   ChatCandidate,
   ChatReport,
-  ParsedChat,
   RawUploadFile,
 } from '../types/chat';
 
@@ -46,7 +49,7 @@ export type WorkerResponse =
     };
 
 let cachedFiles: RawUploadFile[] | null = null;
-let cachedParsedChat: ParsedChat | null = null;
+let cachedPrepared: PreparedChatData | null = null;
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const req = event.data;
@@ -63,8 +66,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         self.postMessage(response);
         return;
       }
-      cachedParsedChat = result.chat;
-      const report = analyzeChat(result.chat, req.options);
+      cachedPrepared = prepareChat(result.chat);
+      const report = finalizeChatReport(cachedPrepared, req.options);
       const response: WorkerResponse = {
         type: 'ready',
         requestId: req.requestId,
@@ -82,8 +85,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       if (result.kind !== 'parsed') {
         throw new Error('Could not open the selected chat from this export.');
       }
-      cachedParsedChat = result.chat;
-      const report = analyzeChat(result.chat, req.options);
+      cachedPrepared = prepareChat(result.chat);
+      const report = finalizeChatReport(cachedPrepared, req.options);
       const response: WorkerResponse = {
         type: 'ready',
         requestId: req.requestId,
@@ -94,8 +97,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     }
 
     if (req.type === 'reanalyze') {
-      if (!cachedParsedChat) return;
-      const report = analyzeChat(cachedParsedChat, req.options);
+      if (!cachedPrepared) return;
+      const report = finalizeChatReport(cachedPrepared, req.options);
       const response: WorkerResponse = {
         type: 'ready',
         requestId: req.requestId,
