@@ -113,9 +113,12 @@ function detectTelegramMedia(msg: TelegramMessage): MediaKind | undefined {
   return undefined;
 }
 
+const TELEGRAM_SYSTEM_ID = 'user777000';
+
 function parseReactions(
   reactions: unknown,
   idToName: Map<string, string>,
+  allowedPersonalIds?: Set<string> | null,
 ): { total: number; list: MessageReaction[] } {
   if (!Array.isArray(reactions)) return { total: 0, list: [] };
   let total = 0;
@@ -133,6 +136,8 @@ function parseReactions(
       for (const r of item.recent as TelegramRecentReactor[]) {
         if (!r || typeof r !== 'object') continue;
         const rId = typeof r.from_id === 'string' ? r.from_id : '';
+        if (rId === TELEGRAM_SYSTEM_ID) continue;
+        if (allowedPersonalIds && rId && !allowedPersonalIds.has(rId)) continue;
         const rName = typeof r.from === 'string' ? r.from.trim() : '';
         const resolved = (rId && idToName.get(rId)) || rName;
         if (resolved) reactors.push(resolved);
@@ -144,6 +149,40 @@ function parseReactions(
   }
 
   return { total, list };
+}
+
+function resolvePersonalChatAllowedIds(
+  chatObj: TelegramChatObject,
+  rawMessages: TelegramMessage[],
+): Set<string> | null {
+  if (chatObj.type !== 'personal_chat') return null;
+
+  const counts = new Map<string, number>();
+  for (let i = 0; i < rawMessages.length; i += 1) {
+    const raw = rawMessages[i];
+    if (!raw || typeof raw !== 'object' || raw.type === 'service') continue;
+    const fromId = typeof raw.from_id === 'string' ? raw.from_id : '';
+    if (!fromId || fromId === TELEGRAM_SYSTEM_ID || fromId.startsWith('channel')) continue;
+    counts.set(fromId, (counts.get(fromId) ?? 0) + 1);
+  }
+
+  if (counts.size === 0) return null;
+
+  const allowed = new Set<string>();
+  if (chatObj.id !== undefined && chatObj.id !== null) {
+    const peerId = `user${chatObj.id}`;
+    if (counts.has(peerId)) {
+      allowed.add(peerId);
+    }
+  }
+
+  const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  for (const [id] of sorted) {
+    if (allowed.size >= 2) break;
+    allowed.add(id);
+  }
+
+  return allowed;
 }
 
 function buildCanonicalNameMap(rawMessages: TelegramMessage[]): Map<string, string> {
@@ -178,6 +217,7 @@ function normalizeTelegramChat(
     ? (chatObj.messages as TelegramMessage[])
     : [];
   const idToName = buildCanonicalNameMap(rawMessages);
+  const allowedPersonalIds = resolvePersonalChatAllowedIds(chatObj, rawMessages);
 
   const messages: NormalizedMessage[] = [];
   const participantsSet = new Set<string>();
@@ -230,6 +270,14 @@ function normalizeTelegramChat(
         : typeof raw.actor_id === 'string'
           ? raw.actor_id
           : '';
+    if (fromId === TELEGRAM_SYSTEM_ID) {
+      skippedCount += 1;
+      continue;
+    }
+    if (allowedPersonalIds !== null && (!fromId || !allowedPersonalIds.has(fromId))) {
+      skippedCount += 1;
+      continue;
+    }
     const senderRaw =
       typeof raw.from === 'string'
         ? raw.from.trim()
@@ -257,7 +305,11 @@ function normalizeTelegramChat(
         ? raw.duration_seconds
         : undefined;
 
-    const { total: reactionsCount, list: reactions } = parseReactions(raw.reactions, idToName);
+    const { total: reactionsCount, list: reactions } = parseReactions(
+      raw.reactions,
+      idToName,
+      allowedPersonalIds,
+    );
 
     participantsSet.add(sender);
     messages.push({

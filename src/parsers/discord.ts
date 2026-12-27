@@ -3,6 +3,7 @@ import type { MediaKind, NormalizedMessage, ParseResult } from '../types/chat';
 interface DiscordAuthor {
   name?: unknown;
   nickname?: unknown;
+  isBot?: unknown;
 }
 
 interface DiscordReaction {
@@ -77,6 +78,10 @@ export function parseDiscordJson(data: unknown, fallbackName: string): ParseResu
   for (let i = 0; i < rawMessages.length; i += 1) {
     const raw = rawMessages[i];
     if (!raw || typeof raw !== 'object' || !raw.author || typeof raw.author !== 'object') {
+      skippedCount += 1;
+      continue;
+    }
+    if (raw.author.isBot === true) {
       skippedCount += 1;
       continue;
     }

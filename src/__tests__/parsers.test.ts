@@ -206,4 +206,55 @@ describe('parseUploadedFiles', () => {
       /valid JSON/i,
     );
   });
+
+  it('excludes third-party bots and Telegram system accounts from personal_chat DMs', () => {
+    const dmJson = JSON.stringify({
+      name: 'Sam',
+      type: 'personal_chat',
+      id: 2002,
+      messages: [
+        { id: 1, type: 'message', date_unixtime: '1700000000', from: 'Alex', from_id: 'user1001', text: 'Hey!' },
+        { id: 2, type: 'message', date_unixtime: '1700000060', from: 'Sam', from_id: 'user2002', text: 'Yo!' },
+        { id: 3, type: 'message', date_unixtime: '1700000120', from: 'Alex', from_id: 'user1001', text: 'Nice' },
+        { id: 4, type: 'message', date_unixtime: '1700000180', from: 'HelperBot', from_id: 'user9999', text: 'Auto reply' },
+        { id: 5, type: 'message', date_unixtime: '1700000240', from: 'Telegram', from_id: 'user777000', text: 'System notice' },
+      ],
+    });
+
+    const res = parseUploadedFiles([{ name: 'result.json', content: dmJson }]);
+    expect(res.kind).toBe('parsed');
+    if (res.kind !== 'parsed') return;
+
+    expect(res.chat.participants).toEqual(['Alex', 'Sam']);
+    expect(res.chat.messages).toHaveLength(3);
+    expect(res.chat.skippedCount).toBe(2);
+  });
+
+  it('excludes Discord bot authors when isBot is true', () => {
+    const discord = JSON.stringify({
+      channel: { name: 'dm' },
+      messages: [
+        {
+          id: '1',
+          timestamp: '2026-01-10T18:00:00Z',
+          author: { name: 'alex', isBot: false },
+          content: 'Hello',
+        },
+        {
+          id: '2',
+          timestamp: '2026-01-10T18:01:00Z',
+          author: { name: 'ModBot', isBot: true },
+          content: 'Beep boop',
+        },
+      ],
+    });
+
+    const res = parseUploadedFiles([{ name: 'dm.json', content: discord }]);
+    expect(res.kind).toBe('parsed');
+    if (res.kind !== 'parsed') return;
+
+    expect(res.chat.participants).toEqual(['alex']);
+    expect(res.chat.messages).toHaveLength(1);
+    expect(res.chat.skippedCount).toBe(1);
+  });
 });
