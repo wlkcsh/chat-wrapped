@@ -279,7 +279,8 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
     barTrack: 'rgba(255,255,255,0.18)',
     barFill: '#FFFFFF',
     rows: awards.slice(0, 5).map((a) => ({
-      label: `${a.title}: ${a.winner}`,
+      label: a.winner,
+      sublabel: a.title,
       value: a.headlineStat,
       pct: 100,
     })),

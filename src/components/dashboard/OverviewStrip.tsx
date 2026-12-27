@@ -113,15 +113,15 @@ export function OverviewStrip({
               >
                 <defs>
                   <linearGradient id="cw-area-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#204CE5" stopOpacity="0.16" />
-                    <stop offset="100%" stopColor="#204CE5" stopOpacity="0" />
+                    <stop offset="0%" style={{ stopColor: 'var(--color-accent)', stopOpacity: 0.22 }} />
+                    <stop offset="100%" style={{ stopColor: 'var(--color-accent)', stopOpacity: 0 }} />
                   </linearGradient>
                 </defs>
                 <path d={areaPath} fill="url(#cw-area-fill)" />
                 <path
                   d={linePath}
                   fill="none"
-                  stroke="#204CE5"
+                  stroke="var(--color-accent)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -143,8 +143,8 @@ export function OverviewStrip({
                     cx={activePoint.x}
                     cy={activePoint.y}
                     r="5"
-                    fill="#204CE5"
-                    stroke="#FFFFFF"
+                    fill="var(--color-accent)"
+                    stroke="var(--color-surface)"
                     strokeWidth="2"
                   />
                 )}
@@ -256,7 +256,7 @@ export function OverviewStrip({
                   className="flex-1 rounded-t-sm"
                   style={{
                     height: `${pct}%`,
-                    backgroundColor: isPeak ? '#204CE5' : '#DEDBD2',
+                    backgroundColor: isPeak ? 'var(--color-accent)' : 'var(--color-bar-muted)',
                   }}
                 />
               );

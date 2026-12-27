@@ -54,7 +54,7 @@ export function DashboardFilterBar({
           onClick={() => onSpotlightChange(null)}
           className={`spring-press shrink-0 cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold ${
             spotlightSender === null
-              ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white'
+              ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-canvas)]'
               : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
           }`}
         >
@@ -72,7 +72,7 @@ export function DashboardFilterBar({
               onClick={() => onSpotlightChange(active ? null : name)}
               className={`spring-press inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                 active
-                  ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white'
+                  ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-canvas)]'
                   : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]'
               }`}
             >

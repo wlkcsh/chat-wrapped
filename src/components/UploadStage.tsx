@@ -50,7 +50,7 @@ export function UploadStage({
           onDrop={handleDrop}
           className={`mx-auto mt-10 max-w-3xl rounded-2xl border-2 border-dashed px-6 py-12 transition-[transform,background-color,border-color] duration-300 sm:px-12 sm:py-14 ${
             dragging
-              ? 'scale-[1.01] border-[var(--color-accent)] bg-[#EEF2FF]'
+              ? 'scale-[1.01] border-[var(--color-accent)] bg-[var(--color-accent)]/10'
               : 'border-[var(--color-border)] bg-[var(--color-surface)]'
           }`}
           style={{ transitionTimingFunction: 'var(--spring-gentle)' }}
@@ -105,7 +105,7 @@ export function UploadStage({
           {error && (
             <div
               role="alert"
-              className="mx-auto mt-6 max-w-xl rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-left text-sm text-red-800"
+              className="mx-auto mt-6 max-w-xl rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-left text-sm text-[var(--color-danger-text)]"
             >
               {error}
             </div>

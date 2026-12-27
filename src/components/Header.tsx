@@ -1,6 +1,7 @@
-import { Lock } from 'lucide-react';
+import { Lock, Moon, Sun } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import type { Locale } from '../i18n/types';
+import { useTheme } from '../theme/ThemeContext';
 
 interface HeaderProps {
   onOpenPrivacy: () => void;
@@ -11,6 +12,7 @@ const LOCALES: Locale[] = ['en', 'ru'];
 
 export function Header({ onOpenPrivacy, showGuideLink }: HeaderProps) {
   const { locale, setLocale, t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="apple-glass-chrome sticky top-0 z-30">
@@ -48,6 +50,18 @@ export function Header({ onOpenPrivacy, showGuideLink }: HeaderProps) {
           >
             GitHub
           </a>
+          <button
+            type="button"
+            aria-label={t.header.toggleThemeAria}
+            onClick={toggleTheme}
+            className="spring-press inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
           <div
             role="group"
             aria-label={t.header.languageAria}

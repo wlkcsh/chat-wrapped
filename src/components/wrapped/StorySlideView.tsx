@@ -15,7 +15,7 @@ export function StorySlideView({
 }: StorySlideViewProps) {
   return (
     <article
-      className={`relative flex h-full min-h-[430px] flex-col justify-between overflow-hidden rounded-3xl px-6 py-6 sm:min-h-[455px] sm:px-9 sm:py-7 ${
+      className={`relative flex h-full min-h-[430px] flex-col justify-between overflow-hidden rounded-3xl px-6 py-6 ring-1 ring-white/12 sm:min-h-[455px] sm:px-9 sm:py-7 ${
         isActive ? 'shadow-xl' : 'shadow-sm'
       }`}
       style={{ backgroundColor: slide.bg, color: slide.fg }}

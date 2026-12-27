@@ -6,6 +6,7 @@ export const ru: TranslationDictionary = {
     howToExport: 'Как экспортировать',
     privacyProof: 'Приватность',
     languageAria: 'Язык интерфейса',
+    toggleThemeAria: 'Переключить тему',
   },
   formats: {
     telegram: 'Telegram JSON',

@@ -7,7 +7,7 @@ interface RhythmSectionProps {
   timing: TimingSummary;
 }
 
-const HEAT_COLORS = ['#F2F0EA', '#DBE3FE', '#9BB2FB', '#5478F4', '#204CE5'];
+const HEAT_COLORS = ['var(--heat-0)', 'var(--heat-1)', 'var(--heat-2)', 'var(--heat-3)', 'var(--heat-4)'];
 
 function cellColor(value: number, maxVal: number): string {
   if (value <= 0 || maxVal <= 0) return HEAT_COLORS[0];

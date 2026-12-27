@@ -4,14 +4,14 @@ export interface ParticipantColor {
 }
 
 const PALETTE: ParticipantColor[] = [
-  { solid: '#204CE5', tint: 'rgba(32, 76, 229, 0.10)' },
-  { solid: '#D94226', tint: 'rgba(217, 66, 38, 0.10)' },
-  { solid: '#0F6E52', tint: 'rgba(15, 110, 82, 0.10)' },
-  { solid: '#6D28D9', tint: 'rgba(109, 40, 217, 0.10)' },
-  { solid: '#B45309', tint: 'rgba(180, 83, 9, 0.10)' },
-  { solid: '#0E7490', tint: 'rgba(14, 116, 144, 0.10)' },
-  { solid: '#BE185D', tint: 'rgba(190, 24, 93, 0.10)' },
-  { solid: '#374151', tint: 'rgba(55, 65, 81, 0.10)' },
+  { solid: '#3B6BF5', tint: 'rgba(59, 107, 245, 0.14)' },
+  { solid: '#E85438', tint: 'rgba(232, 84, 56, 0.14)' },
+  { solid: '#159A73', tint: 'rgba(21, 154, 115, 0.14)' },
+  { solid: '#844FF7', tint: 'rgba(132, 79, 247, 0.14)' },
+  { solid: '#D97706', tint: 'rgba(217, 119, 6, 0.14)' },
+  { solid: '#0891B2', tint: 'rgba(8, 145, 178, 0.14)' },
+  { solid: '#DB2777', tint: 'rgba(219, 39, 119, 0.14)' },
+  { solid: '#64748B', tint: 'rgba(100, 116, 139, 0.14)' },
 ];
 
 export const FALLBACK_COLOR: ParticipantColor = PALETTE[0];

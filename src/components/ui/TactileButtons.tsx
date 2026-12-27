@@ -22,7 +22,7 @@ export function WipeCtaButton({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -translate-x-full bg-[var(--color-ink)] transition-transform duration-300 ease-out group-hover:translate-x-0"
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-[var(--color-cta-wipe)] transition-transform duration-300 ease-out group-hover:translate-x-0"
         style={{ transitionTimingFunction: 'var(--spring-gentle)' }}
       />
       <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
@@ -53,7 +53,7 @@ export function GlassActionButton({
       disabled={disabled}
       aria-label={ariaLabel}
       onClick={onClick}
-      className={`apple-glass-pill spring-press inline-flex cursor-pointer items-center justify-center rounded-full text-sm font-semibold text-[var(--color-ink)] hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-0 ${
+      className={`apple-glass-pill spring-press inline-flex cursor-pointer items-center justify-center rounded-full text-sm font-semibold text-[var(--color-ink)] hover:-translate-y-0.5 hover:bg-[var(--color-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-0 ${
         round ? 'h-12 w-12' : 'gap-2 px-4 py-2.5'
       } ${className}`}
     >

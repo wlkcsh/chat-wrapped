@@ -26,6 +26,7 @@ export interface TranslationDictionary {
     howToExport: string;
     privacyProof: string;
     languageAria: string;
+    toggleThemeAria: string;
   };
   formats: Record<ChatFormat, string>;
   upload: {

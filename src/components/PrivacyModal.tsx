@@ -63,7 +63,7 @@ export function PrivacyModal({ open, onClose }: PrivacyModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="spring-press cursor-pointer rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#2A2C35]"
+            className="spring-press cursor-pointer rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--color-canvas)] hover:opacity-90"
           >
             {t.privacyModal.confirm}
           </button>
