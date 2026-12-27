@@ -10,7 +10,7 @@ export function ExportGuideSection() {
   const guide = t.exportGuide.platforms[active];
 
   return (
-    <section id="export-guide" className="mx-auto max-w-4xl px-5 py-16 sm:px-8 sm:py-20">
+    <section id="export-guide" className="mx-auto max-w-4xl scroll-mt-20 px-5 py-16 sm:px-8 sm:py-20">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <h2 className="font-display text-3xl font-bold tracking-tight text-[var(--color-ink)]">
           {t.exportGuide.heading}
