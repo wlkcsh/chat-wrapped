@@ -124,28 +124,128 @@ export async function renderStoryCardPng(
   ctx.fillText(slide.bigLabel, PAD_X, y);
   y += 72;
 
-  // Ranked rows
-  for (const row of slide.rows.slice(0, 5)) {
-    ctx.fillStyle = slide.fg;
-    ctx.font = '600 28px Inter, system-ui, sans-serif';
-    ctx.fillText(row.label, PAD_X, y);
+  // Duo head-to-head OR ranked rows
+  if (slide.duo) {
+    const duo = slide.duo;
+    const clampedLeft = Math.max(0, Math.min(100, duo.leftPct));
 
-    ctx.textAlign = 'right';
-    ctx.font = '700 28px Rubik, Inter, system-ui, sans-serif';
-    ctx.fillText(row.value, CANVAS_W - PAD_X, y);
-    ctx.textAlign = 'left';
+    if (duo.left.shareLabel || duo.right.shareLabel) {
+      ctx.fillStyle = slide.fg;
+      ctx.font = '700 26px Rubik, Inter, system-ui, sans-serif';
+      ctx.fillText(duo.left.shareLabel ?? '', PAD_X, y);
 
-    y += 18;
-    drawRoundedRect(ctx, PAD_X, y, innerW, 18, 9);
-    ctx.fillStyle = slide.barTrack;
-    ctx.fill();
+      ctx.textAlign = 'right';
+      ctx.fillStyle = slide.muted;
+      ctx.fillText(duo.right.shareLabel ?? '', CANVAS_W - PAD_X, y);
+      ctx.textAlign = 'left';
+      y += 20;
+    }
 
-    const fillW = Math.max(18, (innerW * Math.max(0, Math.min(100, row.pct))) / 100);
-    drawRoundedRect(ctx, PAD_X, y, fillW, 18, 9);
-    ctx.fillStyle = slide.barFill;
-    ctx.fill();
+    const barH = 22;
+    const barGap = 8;
+    const leftW =
+      clampedLeft >= 100
+        ? innerW
+        : clampedLeft <= 0
+          ? 0
+          : Math.max(24, Math.min(innerW - 24 - barGap, ((innerW - barGap) * clampedLeft) / 100));
+    if (leftW > 0) {
+      drawRoundedRect(ctx, PAD_X, y, leftW, barH, 11);
+      ctx.fillStyle = slide.barFill;
+      ctx.fill();
+    }
+    const rightX = leftW > 0 ? PAD_X + leftW + barGap : PAD_X;
+    const rightW = CANVAS_W - PAD_X - rightX;
+    if (rightW >= 20) {
+      drawRoundedRect(ctx, rightX, y, rightW, barH, 11);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.fill();
+    }
+    y += barH + 34;
 
-    y += 62;
+    const cardGap = 24;
+    const cardW = (innerW - cardGap) / 2;
+    const cardH = 188;
+    const sides = [duo.left, duo.right];
+    sides.forEach((side, idx) => {
+      const cx = PAD_X + idx * (cardW + cardGap);
+      drawRoundedRect(ctx, cx, y, cardW, cardH, 24);
+      ctx.fillStyle = side.isLeader ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.08)';
+      ctx.fill();
+
+      ctx.fillStyle = side.isLeader ? slide.fg : slide.muted;
+      ctx.font = '600 26px Inter, system-ui, sans-serif';
+      ctx.fillText(side.name.slice(0, 18), cx + 28, y + 52);
+
+      ctx.fillStyle = slide.fg;
+      ctx.font = '800 52px Rubik, Inter, system-ui, sans-serif';
+      ctx.fillText(side.value, cx + 28, y + 118);
+
+      if (side.sublabel) {
+        ctx.fillStyle = slide.muted;
+        ctx.font = '500 22px Inter, system-ui, sans-serif';
+        ctx.fillText(side.sublabel.slice(0, 26), cx + 28, y + 158);
+      }
+    });
+    y += cardH + 26;
+
+    if (duo.highlights && duo.highlights.length > 0) {
+      const hlH = 104;
+      duo.highlights.slice(0, 2).forEach((item, idx) => {
+        const hx = PAD_X + idx * (cardW + cardGap);
+        drawRoundedRect(ctx, hx, y, cardW, hlH, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fill();
+
+        ctx.fillStyle = slide.muted;
+        ctx.font = '500 20px Inter, system-ui, sans-serif';
+        ctx.fillText(item.label.slice(0, 28), hx + 24, y + 38);
+
+        ctx.fillStyle = slide.fg;
+        ctx.font = '700 28px Rubik, Inter, system-ui, sans-serif';
+        ctx.fillText(item.value.slice(0, 22), hx + 24, y + 78);
+      });
+      y += hlH + 24;
+    } else if (slide.quote) {
+      const qLines = wrapText(ctx, `“${slide.quote.text}”`, innerW - 56, 2);
+      const qH = 78 + qLines.length * 36;
+      drawRoundedRect(ctx, PAD_X, y, innerW, qH, 20);
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      ctx.fill();
+
+      ctx.fillStyle = slide.fg;
+      ctx.font = '500 26px Inter, system-ui, sans-serif';
+      qLines.forEach((line, i) => {
+        ctx.fillText(line, PAD_X + 28, y + 46 + i * 36);
+      });
+
+      ctx.fillStyle = slide.muted;
+      ctx.font = '500 22px Inter, system-ui, sans-serif';
+      ctx.fillText(`${slide.quote.author} · ${slide.quote.note}`, PAD_X + 28, y + qH - 26);
+    }
+  } else {
+    for (const row of slide.rows.slice(0, 5)) {
+      ctx.fillStyle = slide.fg;
+      ctx.font = '600 28px Inter, system-ui, sans-serif';
+      ctx.fillText(row.label, PAD_X, y);
+
+      ctx.textAlign = 'right';
+      ctx.font = '700 28px Rubik, Inter, system-ui, sans-serif';
+      ctx.fillText(row.value, CANVAS_W - PAD_X, y);
+      ctx.textAlign = 'left';
+
+      y += 18;
+      drawRoundedRect(ctx, PAD_X, y, innerW, 18, 9);
+      ctx.fillStyle = slide.barTrack;
+      ctx.fill();
+
+      const fillW = Math.max(18, (innerW * Math.max(0, Math.min(100, row.pct))) / 100);
+      drawRoundedRect(ctx, PAD_X, y, fillW, 18, 9);
+      ctx.fillStyle = slide.barFill;
+      ctx.fill();
+
+      y += 62;
+    }
   }
 
   // Footer

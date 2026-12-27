@@ -163,6 +163,14 @@ export interface TranslationDictionary {
       posterLaughter: string;
       posterWord: string;
       posterFootnote: string;
+      duoAvgPerDay: string;
+      duoStreak: string;
+      duoSessions: string;
+      duoMaxBurst: string;
+      duoTotalLaughs: string;
+      duoFavStyle: string;
+      duoTotalStickers: string;
+      duoTopMoods: string;
     };
   };
   dashboard: {

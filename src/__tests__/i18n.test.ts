@@ -113,5 +113,36 @@ describe('Russian awards and Wrapped story slides', () => {
     expect(kaaSlides[0].title).toBe('Чатыңыз санларда');
     expect(kaaSlides.some((s) => s.title === 'Ким көбирек биринши жазған')).toBe(true);
     expect(kaaSlides.some((s) => s.title === 'Ең көп қайталанған сөз')).toBe(true);
+    expect(kaaSlides[0].duo).toBeUndefined();
+  });
+
+  it('builds duo head-to-head slides for 2-person private chats', () => {
+    const dmJson = JSON.stringify({
+      name: 'Sam',
+      type: 'personal_chat',
+      id: 2002,
+      messages: [
+        { id: 1, type: 'message', date_unixtime: '1700000000', from: 'Alex', from_id: 'user1001', text: 'Hey ready for coffee?' },
+        { id: 2, type: 'message', date_unixtime: '1700000060', from: 'Sam', from_id: 'user2002', reply_to_message_id: 1, text: 'Hahaha yes!' },
+        { id: 3, type: 'message', date_unixtime: '1700040000', from: 'Sam', from_id: 'user2002', text: 'Back online' },
+        { id: 4, type: 'message', date_unixtime: '1700040060', from: 'Alex', from_id: 'user1001', reply_to_message_id: 3, text: 'lmao finally' },
+      ],
+    });
+    const parsed = parseUploadedFiles([{ name: 'result.json', content: dmJson }]);
+    expect(parsed.kind).toBe('parsed');
+    if (parsed.kind !== 'parsed') return;
+
+    const report = analyzeChat(parsed.chat, { gapHours: 6, includeStopwords: false });
+    const slides = buildStorySlides(report, 'en');
+    const overview = slides.find((s) => s.id === 'overview');
+    const starters = slides.find((s) => s.id === 'starters');
+    const comedy = slides.find((s) => s.id === 'comedy');
+    const laughter = slides.find((s) => s.id === 'laughter');
+
+    expect(overview?.headline).toBe('Alex & Sam');
+    expect(overview?.duo).toBeDefined();
+    expect(starters?.duo).toBeDefined();
+    expect(comedy?.duo).toBeDefined();
+    expect(laughter?.duo).toBeDefined();
   });
 });
