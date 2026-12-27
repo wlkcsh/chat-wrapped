@@ -7,16 +7,36 @@ const STORAGE_KEY = 'chatwrapped.locale';
 
 const DICTIONARIES: Record<Locale, TranslationDictionary> = { en, ru };
 
-function detectInitialLocale(): Locale {
-  if (typeof window === 'undefined') return 'en';
+export function detectBrowserLocale(languages?: readonly string[]): Locale {
+  const list =
+    languages ??
+    (typeof navigator !== 'undefined'
+      ? navigator.languages && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language]
+      : []);
+
+  for (const tag of list) {
+    const lower = tag?.toLowerCase() ?? '';
+    if (lower.startsWith('ru')) return 'ru';
+    if (lower.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+
+function readSavedLocale(): Locale | null {
+  if (typeof window === 'undefined') return null;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === 'en' || saved === 'ru') return saved;
   } catch {
     // Ignore storage access errors in restricted modes
   }
-  const navLang = window.navigator.language?.toLowerCase() ?? '';
-  return navLang.startsWith('ru') ? 'ru' : 'en';
+  return null;
+}
+
+function detectInitialLocale(): Locale {
+  return readSavedLocale() ?? detectBrowserLocale();
 }
 
 interface I18nContextValue {
@@ -33,15 +53,25 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = DICTIONARIES[locale].pageTitle;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, locale);
-    } catch {
-      // Ignore storage access errors
-    }
   }, [locale]);
+
+  useEffect(() => {
+    const onLanguageChange = (): void => {
+      if (readSavedLocale() === null) {
+        setLocaleState(detectBrowserLocale());
+      }
+    };
+    window.addEventListener('languagechange', onLanguageChange);
+    return () => window.removeEventListener('languagechange', onLanguageChange);
+  }, []);
 
   const setLocale = (next: Locale): void => {
     setLocaleState(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Ignore storage access errors
+    }
   };
 
   return (

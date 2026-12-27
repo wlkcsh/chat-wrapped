@@ -9,8 +9,19 @@ import {
 } from '../analytics/format';
 import { buildStorySlides } from '../components/wrapped/buildStorySlides';
 import { buildDemoTelegramJson } from '../data/demoChat';
+import { detectBrowserLocale } from '../i18n/I18nContext';
 import { ruPlural } from '../i18n/types';
 import { parseUploadedFiles } from '../parsers/detectAndParse';
+
+describe('detectBrowserLocale', () => {
+  it('picks the first supported browser preference in order and defaults to en', () => {
+    expect(detectBrowserLocale(['ru-RU', 'en-US'])).toBe('ru');
+    expect(detectBrowserLocale(['uz-UZ', 'ru', 'en'])).toBe('ru');
+    expect(detectBrowserLocale(['en-US', 'ru-RU'])).toBe('en');
+    expect(detectBrowserLocale(['de-DE'])).toBe('en');
+    expect(detectBrowserLocale([])).toBe('en');
+  });
+});
 
 describe('ruPlural', () => {
   it('handles Russian singular, few, many, and teen exceptions accurately', () => {
