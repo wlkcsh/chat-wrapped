@@ -22,19 +22,24 @@ export function buildAwards(
 ): AwardItem[] {
   const awards: AwardItem[] = [];
   const isRu = locale === 'ru';
+  const isKaa = locale === 'kaa';
 
   const topStarter = starters.bySender[0];
   if (topStarter && topStarter.count > 0) {
     awards.push({
       id: 'icebreaker',
-      title: isRu ? 'Зачинщик' : 'The Icebreaker',
+      title: isKaa ? 'Биринши жазыўшы' : isRu ? 'Зачинщик' : 'The Icebreaker',
       winner: topStarter.sender,
-      headlineStat: isRu
-        ? `${topStarter.count} ${ruPlural(topStarter.count, 'старт', 'старта', 'стартов')}`
-        : `${topStarter.count} starts`,
-      detail: isRu
-        ? `Начинает ${topStarter.sharePct}% диалогов после паузы от ${starters.gapHours} ч.`
-        : `Started ${topStarter.sharePct}% of conversations after ${starters.gapHours}h+ of silence.`,
+      headlineStat: isKaa
+        ? `${topStarter.count} мәрте`
+        : isRu
+          ? `${topStarter.count} ${ruPlural(topStarter.count, 'старт', 'старта', 'стартов')}`
+          : `${topStarter.count} starts`,
+      detail: isKaa
+        ? `${starters.gapHours} ст+ тынышлықтан соң сәўбетлердиң ${topStarter.sharePct}% баслайды.`
+        : isRu
+          ? `Начинает ${topStarter.sharePct}% диалогов после паузы от ${starters.gapHours} ч.`
+          : `Started ${topStarter.sharePct}% of conversations after ${starters.gapHours}h+ of silence.`,
       accent: '#204CE5',
     });
   }
@@ -43,14 +48,18 @@ export function buildAwards(
   if (topComedian && topComedian.jokesLanded > 0) {
     awards.push({
       id: 'comedy-mvp',
-      title: isRu ? 'Главный комик' : 'Comedy MVP',
+      title: isKaa ? 'Бас ҳәзилкеш' : isRu ? 'Главный комик' : 'Comedy MVP',
       winner: topComedian.sender,
-      headlineStat: isRu
-        ? `${topComedian.jokesLanded} ${ruPlural(topComedian.jokesLanded, 'шутка зашла', 'шутки зашло', 'шуток зашло')}`
-        : `${topComedian.jokesLanded} laughs landed`,
-      detail: isRu
-        ? `Вызывает смех ${topComedian.comedyRatePer100} раз на 100 сообщений.`
-        : `Sparked ${topComedian.comedyRatePer100} laugh reactions per 100 messages sent.`,
+      headlineStat: isKaa
+        ? `${topComedian.jokesLanded} ҳәзил өтти`
+        : isRu
+          ? `${topComedian.jokesLanded} ${ruPlural(topComedian.jokesLanded, 'шутка зашла', 'шутки зашло', 'шуток зашло')}`
+          : `${topComedian.jokesLanded} laughs landed`,
+      detail: isKaa
+        ? `Ҳәр 100 хабарға ${topComedian.comedyRatePer100} рет күлдиреди.`
+        : isRu
+          ? `Вызывает смех ${topComedian.comedyRatePer100} раз на 100 сообщений.`
+          : `Sparked ${topComedian.comedyRatePer100} laugh reactions per 100 messages sent.`,
       accent: '#D94226',
     });
   }
@@ -59,14 +68,18 @@ export function buildAwards(
   if (topLaugher && topLaugher.laughMessages > 0) {
     awards.push({
       id: 'chief-giggler',
-      title: isRu ? 'Главный хохотун' : 'Chief Giggler',
+      title: isKaa ? 'Ең күлкишил' : isRu ? 'Главный хохотун' : 'Chief Giggler',
       winner: topLaugher.sender,
-      headlineStat: isRu
-        ? `${topLaugher.laughMessages} ${ruPlural(topLaugher.laughMessages, 'смех', 'смеха', 'смехов')}`
-        : `${topLaugher.laughMessages} laughs`,
-      detail: isRu
-        ? `Смеётся в ${topLaugher.laughRatePct}% сообщений, чаще всего: ${topLaugher.favoriteStyle}.`
-        : `Laughed in ${topLaugher.laughRatePct}% of messages, mostly using ${topLaugher.favoriteStyle}.`,
+      headlineStat: isKaa
+        ? `${topLaugher.laughMessages} күлки`
+        : isRu
+          ? `${topLaugher.laughMessages} ${ruPlural(topLaugher.laughMessages, 'смех', 'смеха', 'смехов')}`
+          : `${topLaugher.laughMessages} laughs`,
+      detail: isKaa
+        ? `Хабарларының ${topLaugher.laughRatePct}% күлкили, көбинесе: ${topLaugher.favoriteStyle}.`
+        : isRu
+          ? `Смеётся в ${topLaugher.laughRatePct}% сообщений, чаще всего: ${topLaugher.favoriteStyle}.`
+          : `Laughed in ${topLaugher.laughRatePct}% of messages, mostly using ${topLaugher.favoriteStyle}.`,
       accent: '#0F6E52',
     });
   }
@@ -75,12 +88,18 @@ export function buildAwards(
   if (topOwl && topOwl.count >= 3) {
     awards.push({
       id: 'night-owl',
-      title: isRu ? 'Полуночник' : 'Night Owl',
+      title: isKaa ? 'Түнги қус' : isRu ? 'Полуночник' : 'Night Owl',
       winner: topOwl.label,
-      headlineStat: isRu ? `${topOwl.count} сообщ.` : `${topOwl.count} msgs`,
-      detail: isRu
-        ? 'Больше всего сообщений с полуночи до 5 утра.'
-        : 'Most active between midnight and 5 AM local time.',
+      headlineStat: isKaa
+        ? `${topOwl.count} хабар`
+        : isRu
+          ? `${topOwl.count} сообщ.`
+          : `${topOwl.count} msgs`,
+      detail: isKaa
+        ? 'Түнги 00:00 ден таңғы 05:00 шекем ең белсенди.'
+        : isRu
+          ? 'Больше всего сообщений с полуночи до 5 утра.'
+          : 'Most active between midnight and 5 AM local time.',
       accent: '#5B21B6',
     });
   }
@@ -90,12 +109,14 @@ export function buildAwards(
   if (fastest) {
     awards.push({
       id: 'speed-demon',
-      title: isRu ? 'Молниеносный ответ' : 'Speed Demon',
+      title: isKaa ? 'Тез жуўап ийеси' : isRu ? 'Молниеносный ответ' : 'Speed Demon',
       winner: fastest.sender,
       headlineStat: formatDurationShort(fastest.medianReplyMs, locale),
-      detail: isRu
-        ? `Самый быстрый медианный ответ за ${fastest.replyCount} реплик.`
-        : `Fastest median reply across ${fastest.replyCount} back-and-forth turns.`,
+      detail: isKaa
+        ? `${fastest.replyCount} жуўап бойынша ең тез медиан ўақыт.`
+        : isRu
+          ? `Самый быстрый медианный ответ за ${fastest.replyCount} реплик.`
+          : `Fastest median reply across ${fastest.replyCount} back-and-forth turns.`,
       accent: '#0F3554',
     });
   }
@@ -105,14 +126,18 @@ export function buildAwards(
   if (novelist && novelist.avgWordsPerMsg >= 3) {
     awards.push({
       id: 'novelist',
-      title: isRu ? 'Писатель-романист' : 'The Novelist',
+      title: isKaa ? 'Жазыўшы' : isRu ? 'Писатель-романист' : 'The Novelist',
       winner: novelist.sender,
-      headlineStat: isRu
-        ? `${novelist.avgWordsPerMsg} сл./сообщ.`
-        : `${novelist.avgWordsPerMsg} words/msg`,
-      detail: isRu
-        ? 'Пишет самые длинные и подробные сообщения.'
-        : 'Writes the richest, longest messages per send.',
+      headlineStat: isKaa
+        ? `${novelist.avgWordsPerMsg} сөз/хабар`
+        : isRu
+          ? `${novelist.avgWordsPerMsg} сл./сообщ.`
+          : `${novelist.avgWordsPerMsg} words/msg`,
+      detail: isKaa
+        ? 'Ең узын ҳәм толық хабарларды жазады.'
+        : isRu
+          ? 'Пишет самые длинные и подробные сообщения.'
+          : 'Writes the richest, longest messages per send.',
       accent: '#A14B0C',
     });
   }
@@ -122,14 +147,18 @@ export function buildAwards(
   if (burster && burster.maxBurstLength >= 3) {
     awards.push({
       id: 'burst-texter',
-      title: isRu ? 'Серийный отправитель' : 'Burst Texter',
+      title: isKaa ? 'Сериялы жазыўшы' : isRu ? 'Серийный отправитель' : 'Burst Texter',
       winner: burster.sender,
-      headlineStat: isRu
-        ? `${burster.maxBurstLength} подряд`
-        : `${burster.maxBurstLength} in a row`,
-      detail: isRu
-        ? `Отправляет сообщения сериями ${burster.doubleTextCount} раз.`
-        : `Hit Enter repeatedly across ${burster.doubleTextCount} multi-message turns.`,
+      headlineStat: isKaa
+        ? `${burster.maxBurstLength} избе-из`
+        : isRu
+          ? `${burster.maxBurstLength} подряд`
+          : `${burster.maxBurstLength} in a row`,
+      detail: isKaa
+        ? `Хабарларды серия қылып ${burster.doubleTextCount} мәрте жиберген.`
+        : isRu
+          ? `Отправляет сообщения сериями ${burster.doubleTextCount} раз.`
+          : `Hit Enter repeatedly across ${burster.doubleTextCount} multi-message turns.`,
       accent: '#271B3D',
     });
   }
@@ -139,14 +168,18 @@ export function buildAwards(
   if (curious && curious.questions >= 3) {
     awards.push({
       id: 'curiosity-officer',
-      title: isRu ? 'Мастер вопросов' : 'Curiosity Officer',
+      title: isKaa ? 'Сораў шебери' : isRu ? 'Мастер вопросов' : 'Curiosity Officer',
       winner: curious.sender,
-      headlineStat: isRu
-        ? `${curious.questions} ${ruPlural(curious.questions, 'вопрос', 'вопроса', 'вопросов')}`
-        : `${curious.questions} questions`,
-      detail: isRu
-        ? 'Поддерживает беседу наибольшим числом вопросов.'
-        : 'Kept the conversation moving with the most question marks.',
+      headlineStat: isKaa
+        ? `${curious.questions} сораў`
+        : isRu
+          ? `${curious.questions} ${ruPlural(curious.questions, 'вопрос', 'вопроса', 'вопросов')}`
+          : `${curious.questions} questions`,
+      detail: isKaa
+        ? 'Ең көп сораў қойып, гүрриңди даўам етеди.'
+        : isRu
+          ? 'Поддерживает беседу наибольшим числом вопросов.'
+          : 'Kept the conversation moving with the most question marks.',
       accent: '#1E5B70',
     });
   }
@@ -156,12 +189,18 @@ export function buildAwards(
     if (topReacted && topReacted.count >= 5) {
       awards.push({
         id: 'reaction-magnet',
-        title: isRu ? 'Магнит реакций' : 'Reaction Magnet',
+        title: isKaa ? 'Реакция магнити' : isRu ? 'Магнит реакций' : 'Reaction Magnet',
         winner: topReacted.sender,
-        headlineStat: isRu ? `${topReacted.count} реакций` : `${topReacted.count} reactions`,
-        detail: isRu
-          ? 'Собирает больше всего эмодзи-реакций на свои сообщения.'
-          : 'Collected the most emoji reactions across the chat.',
+        headlineStat: isKaa
+          ? `${topReacted.count} реакция`
+          : isRu
+            ? `${topReacted.count} реакций`
+            : `${topReacted.count} reactions`,
+        detail: isKaa
+          ? 'Хабарларына ең көп эмодзи-реакция жыяды.'
+          : isRu
+            ? 'Собирает больше всего эмодзи-реакций на свои сообщения.'
+            : 'Collected the most emoji reactions across the chat.',
         accent: '#BE185D',
       });
     }
@@ -170,12 +209,18 @@ export function buildAwards(
     if (topEditor && topEditor.count >= 5) {
       awards.push({
         id: 'perfectionist',
-        title: isRu ? 'Перфекционист' : 'The Perfectionist',
+        title: isKaa ? 'Перфекционист' : isRu ? 'Перфекционист' : 'The Perfectionist',
         winner: topEditor.sender,
-        headlineStat: isRu ? `${topEditor.count} правок` : `${topEditor.count} edits`,
-        detail: isRu
-          ? 'Чаще всех редактирует сообщения и исправляет опечатки через *.'
-          : 'Most frequent message edits and asterisk typo fixes.',
+        headlineStat: isKaa
+          ? `${topEditor.count} дүзетиў`
+          : isRu
+            ? `${topEditor.count} правок`
+            : `${topEditor.count} edits`,
+        detail: isKaa
+          ? 'Хабарларды ең көп өңдеп, қәтелерди * менен түзетеди.'
+          : isRu
+            ? 'Чаще всех редактирует сообщения и исправляет опечатки через *.'
+            : 'Most frequent message edits and asterisk typo fixes.',
         accent: '#0E7490',
       });
     }
@@ -184,12 +229,14 @@ export function buildAwards(
     if (topVoice && topVoice.totalSeconds >= 60) {
       awards.push({
         id: 'podcast-host',
-        title: isRu ? 'Подкастер' : 'Podcast Host',
+        title: isKaa ? 'Подкастер' : isRu ? 'Подкастер' : 'Podcast Host',
         winner: topVoice.sender,
         headlineStat: formatDurationShort(topVoice.totalSeconds * 1000, locale),
-        detail: isRu
-          ? `Записывает ${topVoice.count} голосовых и кружочков.`
-          : `Recorded ${topVoice.count} voice notes and video circles.`,
+        detail: isKaa
+          ? `${topVoice.count} даўыслы хабар ҳәм кружочек жазды.`
+          : isRu
+            ? `Записывает ${topVoice.count} голосовых и кружочков.`
+            : `Recorded ${topVoice.count} voice notes and video circles.`,
         accent: '#6D28D9',
       });
     }
@@ -198,12 +245,18 @@ export function buildAwards(
     if (topLinker && topLinker.count >= 5) {
       awards.push({
         id: 'link-curator',
-        title: isRu ? 'Главный по ссылкам' : 'Link Curator',
+        title: isKaa ? 'Силтеме ийеси' : isRu ? 'Главный по ссылкам' : 'Link Curator',
         winner: topLinker.sender,
-        headlineStat: isRu ? `${topLinker.count} ссылок` : `${topLinker.count} links`,
-        detail: isRu
-          ? `Чаще всего делится ссылками с ${topLinker.topPlatform}.`
-          : `Most shared links, mostly from ${topLinker.topPlatform}.`,
+        headlineStat: isKaa
+          ? `${topLinker.count} силтеме`
+          : isRu
+            ? `${topLinker.count} ссылок`
+            : `${topLinker.count} links`,
+        detail: isKaa
+          ? `Көбинесе ${topLinker.topPlatform} силтемелерин бөлиседи.`
+          : isRu
+            ? `Чаще всего делится ссылками с ${topLinker.topPlatform}.`
+            : `Most shared links, mostly from ${topLinker.topPlatform}.`,
         accent: '#B45309',
       });
     }
@@ -212,18 +265,24 @@ export function buildAwards(
     if (topSticker && topSticker.count >= 5) {
       awards.push({
         id: 'sticker-king',
-        title: isRu ? 'Мастер стикеров' : 'Sticker Addict',
+        title: isKaa ? 'Стикер шебери' : isRu ? 'Мастер стикеров' : 'Sticker Addict',
         winner: topSticker.sender,
-        headlineStat: isRu
-          ? `${topSticker.count} ${ruPlural(topSticker.count, 'стикер', 'стикера', 'стикеров')}`
-          : `${topSticker.count} stickers`,
-        detail: isRu
+        headlineStat: isKaa
+          ? `${topSticker.count} стикер`
+          : isRu
+            ? `${topSticker.count} ${ruPlural(topSticker.count, 'стикер', 'стикера', 'стикеров')}`
+            : `${topSticker.count} stickers`,
+        detail: isKaa
           ? topSticker.favoriteEmoji
-            ? `Отправляет ${topSticker.sharePct}% всех стикеров, любимая эмоция: ${topSticker.favoriteEmoji}.`
-            : `Отправляет ${topSticker.sharePct}% всех стикеров в чате.`
-          : topSticker.favoriteEmoji
-            ? `Sent ${topSticker.sharePct}% of all stickers, favorite vibe: ${topSticker.favoriteEmoji}.`
-            : `Sent ${topSticker.sharePct}% of all stickers in this chat.`,
+            ? `Барлық стикерлердиң ${topSticker.sharePct}% жибереди, сүйикли эмоциясы: ${topSticker.favoriteEmoji}.`
+            : `Чаттағы барлық стикерлердиң ${topSticker.sharePct}% жибереди.`
+          : isRu
+            ? topSticker.favoriteEmoji
+              ? `Отправляет ${topSticker.sharePct}% всех стикеров, любимая эмоция: ${topSticker.favoriteEmoji}.`
+              : `Отправляет ${topSticker.sharePct}% всех стикеров в чате.`
+            : topSticker.favoriteEmoji
+              ? `Sent ${topSticker.sharePct}% of all stickers, favorite vibe: ${topSticker.favoriteEmoji}.`
+              : `Sent ${topSticker.sharePct}% of all stickers in this chat.`,
         accent: '#C026D3',
       });
     }

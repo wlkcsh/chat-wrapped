@@ -7,8 +7,7 @@ import {
   formatSharePct,
   getWeekdayPluralLabel,
 } from '../../analytics/format';
-import { en } from '../../i18n/en';
-import { ru } from '../../i18n/ru';
+import { getDictionary } from '../../i18n/dictionaries';
 import type { Locale } from '../../i18n/types';
 import type { ChatReport } from '../../types/chat';
 
@@ -43,8 +42,9 @@ export interface StorySlide {
 
 export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): StorySlide[] {
   const { meta, starters, comedy, laughter, vocabulary, timing } = report;
-  const s = (locale === 'ru' ? ru : en).wrapped.slides;
-  const labels = (locale === 'ru' ? ru : en).wrapped.shortLabels;
+  const dict = getDictionary(locale);
+  const s = dict.wrapped.slides;
+  const labels = dict.wrapped.shortLabels;
   const awards = getLocalizedAwards(report, locale);
   const dateRange = formatDateRange(meta.firstTimestampMs, meta.lastTimestampMs, locale);
 
@@ -232,7 +232,12 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
     subtitle: timing.busiestDay
       ? s.rhythmBusiestSub(timing.busiestDay.dateKey, timing.busiestDay.count)
       : s.rhythmStreakSub(timing.longestStreakDays),
-    bigValue: locale === 'ru' ? `${timing.longestStreakDays} д` : `${timing.longestStreakDays}d`,
+    bigValue:
+      locale === 'kaa'
+        ? `${timing.longestStreakDays} к`
+        : locale === 'ru'
+          ? `${timing.longestStreakDays} д`
+          : `${timing.longestStreakDays}d`,
     bigLabel: s.rhythmBigLabel,
     bg: '#A14B0C',
     fg: '#FFFFFF',

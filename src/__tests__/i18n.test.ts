@@ -6,6 +6,7 @@ import {
   formatHourLabel,
   formatMonthLabel,
   formatSharePct,
+  formatShortDate,
   getWeekdayLabels,
 } from '../analytics/format';
 import { buildStorySlides } from '../components/wrapped/buildStorySlides';
@@ -16,6 +17,7 @@ import { parseUploadedFiles } from '../parsers/detectAndParse';
 
 describe('detectBrowserLocale', () => {
   it('picks the first supported browser preference in order and defaults to en', () => {
+    expect(detectBrowserLocale(['kaa-UZ', 'ru-RU'])).toBe('kaa');
     expect(detectBrowserLocale(['ru-RU', 'en-US'])).toBe('ru');
     expect(detectBrowserLocale(['uz-UZ', 'ru', 'en'])).toBe('ru');
     expect(detectBrowserLocale(['en-US', 'ru-RU'])).toBe('en');
@@ -59,6 +61,13 @@ describe('localized formatting', () => {
     expect(formatMonthLabel('2026-08', 'en')).toBe("Aug '26");
     expect(formatMonthLabel('2026-08', 'ru')).toBe("Авг '26");
 
+    expect(formatDurationShort(6 * 86_400_000, 'kaa')).toBe('6к');
+    expect(formatDurationShort((2 * 24 + 5) * 3_600_000, 'kaa')).toBe('2к 5ст');
+    expect(formatHourLabel(0, 'kaa')).toBe('00:00');
+    expect(getWeekdayLabels('kaa')[0]).toBe('Дш');
+    expect(formatMonthLabel('2026-08', 'kaa')).toBe("Авг '26");
+    expect(formatShortDate(Date.UTC(2026, 7, 15, 12, 0), 'kaa')).toBe('15 авг.');
+
     expect(formatSharePct(10, 0)).toBe('<0.1%');
     expect(formatSharePct(0, 0)).toBe('0%');
     expect(formatSharePct(42, 12.4)).toBe('12.4%');
@@ -84,5 +93,25 @@ describe('Russian awards and Wrapped story slides', () => {
     expect(ruSlides[0].title).toBe('Ваш чат в цифрах');
     expect(ruSlides.some((s) => s.title === 'Кто чаще писал первым')).toBe(true);
     expect(ruSlides.some((s) => s.title === 'Самое частое слово')).toBe(true);
+  });
+
+  it('localizes awards and story slides cleanly for Karakalpak users', () => {
+    const parsed = parseUploadedFiles([
+      { name: 'sample-friends-chat.json', content: buildDemoTelegramJson() },
+    ]);
+    expect(parsed.kind).toBe('parsed');
+    if (parsed.kind !== 'parsed') return;
+
+    const report = analyzeChat(parsed.chat, { gapHours: 6, includeStopwords: false });
+    const kaaAwards = getLocalizedAwards(report, 'kaa');
+    expect(kaaAwards.length).toBeGreaterThanOrEqual(4);
+    expect(kaaAwards.some((a) => a.title === 'Биринши жазыўшы')).toBe(true);
+    expect(kaaAwards.some((a) => a.title === 'Бас ҳәзилкеш')).toBe(true);
+
+    const kaaSlides = buildStorySlides(report, 'kaa');
+    expect(kaaSlides.length).toBeGreaterThanOrEqual(7);
+    expect(kaaSlides[0].title).toBe('Чатыңыз санларда');
+    expect(kaaSlides.some((s) => s.title === 'Ким көбирек биринши жазған')).toBe(true);
+    expect(kaaSlides.some((s) => s.title === 'Ең көп қайталанған сөз')).toBe(true);
   });
 });

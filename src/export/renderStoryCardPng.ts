@@ -1,6 +1,5 @@
 import type { StorySlide } from '../components/wrapped/buildStorySlides';
-import { en } from '../i18n/en';
-import { ru } from '../i18n/ru';
+import { getDictionary } from '../i18n/dictionaries';
 import type { Locale } from '../i18n/types';
 
 const CANVAS_W = 1080;
@@ -60,7 +59,7 @@ export async function renderStoryCardPng(
   fileSlug: string,
   locale: Locale = 'en',
 ): Promise<void> {
-  const credit = (locale === 'ru' ? ru : en).pngFooter;
+  const credit = getDictionary(locale).pngFooter;
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }

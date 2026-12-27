@@ -8,7 +8,7 @@ interface HeaderProps {
   showGuideLink: boolean;
 }
 
-const LOCALES: Locale[] = ['en', 'ru'];
+const LOCALES: Locale[] = ['en', 'ru', 'kaa'];
 
 export function Header({ onOpenPrivacy, showGuideLink }: HeaderProps) {
   const { locale, setLocale, t } = useI18n();
@@ -19,12 +19,12 @@ export function Header({ onOpenPrivacy, showGuideLink }: HeaderProps) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
         <a
           href="#top"
-          className="font-display shrink-0 text-xl font-extrabold tracking-tight text-[var(--color-ink)]"
+          className="font-display shrink-0 text-lg font-extrabold tracking-tight text-[var(--color-ink)] sm:text-xl"
         >
           ChatWrapped
         </a>
 
-        <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-6">
+        <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-5">
           {showGuideLink && (
             <a
               href="#export-guide"
@@ -75,7 +75,7 @@ export function Header({ onOpenPrivacy, showGuideLink }: HeaderProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setLocale(code)}
-                  className={`spring-press cursor-pointer rounded px-2 py-1 text-xs font-semibold uppercase ${
+                  className={`spring-press cursor-pointer rounded px-1.5 py-1 text-xs font-semibold uppercase sm:px-2 ${
                     active
                       ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm'
                       : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'

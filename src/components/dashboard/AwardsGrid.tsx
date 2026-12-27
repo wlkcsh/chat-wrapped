@@ -30,7 +30,7 @@ export function AwardsGrid({ report, colorMap, spotlightSender }: AwardsGridProp
       const slug =
         report.meta.chatName
           .toLowerCase()
-          .replace(/[^a-z0-9а-яё]+/gi, '-')
+          .replace(/[^a-z0-9а-яёәғқңөүўҳ]+/gi, '-')
           .replace(/^-|-$/g, '') || 'chat';
       if (poster) {
         await renderStoryCardPng(poster, slug, locale);

@@ -51,7 +51,7 @@ export function WrappedDeck({ report, onOpenDashboard }: WrappedDeckProps) {
       const slug =
         report.meta.chatName
           .toLowerCase()
-          .replace(/[^a-z0-9а-яё]+/gi, '-')
+          .replace(/[^a-z0-9а-яёәғқңөүўҳ]+/gi, '-')
           .replace(/^-|-$/g, '') || 'chat';
       await renderStoryCardPng(current, slug, locale);
     } finally {

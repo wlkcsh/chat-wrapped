@@ -1,11 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { en } from './en';
-import { ru } from './ru';
+import { DICTIONARIES } from './dictionaries';
 import type { Locale, TranslationDictionary } from './types';
 
 const STORAGE_KEY = 'chatwrapped.locale';
-
-const DICTIONARIES: Record<Locale, TranslationDictionary> = { en, ru };
 
 export function detectBrowserLocale(languages?: readonly string[]): Locale {
   const list =
@@ -18,6 +15,7 @@ export function detectBrowserLocale(languages?: readonly string[]): Locale {
 
   for (const tag of list) {
     const lower = tag?.toLowerCase() ?? '';
+    if (lower.startsWith('kaa')) return 'kaa';
     if (lower.startsWith('ru')) return 'ru';
     if (lower.startsWith('en')) return 'en';
   }
@@ -28,7 +26,7 @@ function readSavedLocale(): Locale | null {
   if (typeof window === 'undefined') return null;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'en' || saved === 'ru') return saved;
+    if (saved === 'en' || saved === 'ru' || saved === 'kaa') return saved;
   } catch {
     // Ignore storage access errors in restricted modes
   }

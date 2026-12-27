@@ -39,7 +39,7 @@ function cellColor(value: number, maxVal: number): string {
 }
 
 function formatAxisHour(hour: number, locale: Locale): string {
-  if (locale === 'ru') return String(hour).padStart(2, '0');
+  if (locale !== 'en') return String(hour).padStart(2, '0');
   if (hour === 0) return '12a';
   if (hour < 12) return `${hour}a`;
   if (hour === 12) return '12p';
@@ -48,7 +48,7 @@ function formatAxisHour(hour: number, locale: Locale): string {
 
 function formatHourRange(hour: number, locale: Locale): string {
   const next = (hour + 1) % 24;
-  if (locale === 'ru') {
+  if (locale !== 'en') {
     return `${String(hour).padStart(2, '0')}:00–${String(next).padStart(2, '0')}:00`;
   }
   return `${formatHourLabel(hour, 'en')}–${formatHourLabel(next, 'en')}`;

@@ -1,6 +1,6 @@
 import type { ChatFormat } from '../types/chat';
 
-export type Locale = 'en' | 'ru';
+export type Locale = 'en' | 'ru' | 'kaa';
 
 export function ruPlural(n: number, one: string, few: string, many: string): string {
   const abs = Math.abs(Math.trunc(n));
