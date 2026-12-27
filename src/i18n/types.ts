@@ -199,6 +199,23 @@ export interface TranslationDictionary {
       signatureWords: string;
       notEnoughUnique: string;
     };
+    wordSearch: {
+      heading: string;
+      subtitle: string;
+      placeholder: string;
+      clearAria: string;
+      tryLabel: string;
+      totalMentions: string;
+      inMessages: (count: number) => string;
+      coinedBy: string;
+      peakMonth: string;
+      whoSaysMost: string;
+      trendHeading: string;
+      matchesHeading: string;
+      noMatches: (query: string) => string;
+      idleHint: string;
+      firstTag: string;
+    };
     rhythm: {
       heading: string;
       subtitle: (weekday: string, hour: string) => string;

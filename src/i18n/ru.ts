@@ -240,6 +240,25 @@ export const ru: TranslationDictionary = {
       signatureWords: 'Фирменные слова участников',
       notEnoughUnique: 'Пока недостаточно уникальных слов',
     },
+    wordSearch: {
+      heading: 'Поиск слов и локальных мемов',
+      subtitle:
+        'Введите любое слово, фразу или эмодзи, чтобы узнать, кто сказал это первым, кто повторяет чаще и когда был пик.',
+      placeholder: 'Поиск слова, фразы или эмодзи...',
+      clearAria: 'Очистить поиск',
+      tryLabel: 'Попробуйте:',
+      totalMentions: 'Всего упоминаний',
+      inMessages: (count) =>
+        `в ${count} ${ruPlural(count, 'сообщении', 'сообщениях', 'сообщениях')}`,
+      coinedBy: 'Первым написал(а)',
+      peakMonth: 'Пиковый месяц',
+      whoSaysMost: 'Кто говорит чаще',
+      trendHeading: 'Динамика по месяцам',
+      matchesHeading: 'Примеры из переписки',
+      noMatches: (query) => `По запросу «${query}» ничего не найдено.`,
+      idleHint: 'Выберите слово выше или введите любой локальный мем, чтобы увидеть его историю.',
+      firstTag: 'Первое',
+    },
     rhythm: {
       heading: 'Ритм активности и паузы',
       subtitle: (weekday, hour) => `Пик общения: ${weekday}, около ${hour} по местному времени.`,

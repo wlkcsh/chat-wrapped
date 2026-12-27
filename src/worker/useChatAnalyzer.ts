@@ -4,6 +4,7 @@ import type {
   ChatCandidate,
   ChatReport,
   RawUploadFile,
+  WordSearchResult,
 } from '../types/chat';
 import type { WorkerRequest, WorkerResponse } from './analysisWorker';
 
@@ -17,10 +18,12 @@ const DEFAULT_OPTIONS: AnalysisOptions = {
 export function useChatAnalyzer() {
   const workerRef = useRef<Worker | null>(null);
   const requestIdRef = useRef(0);
+  const searchRequestIdRef = useRef(0);
 
   const [status, setStatus] = useState<AnalyzerStatus>('idle');
   const [report, setReport] = useState<ChatReport | null>(null);
   const [candidates, setCandidates] = useState<ChatCandidate[]>([]);
+  const [searchResult, setSearchResult] = useState<WordSearchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<AnalysisOptions>(DEFAULT_OPTIONS);
 
@@ -31,6 +34,13 @@ export function useChatAnalyzer() {
 
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const msg = event.data;
+      if (msg.type === 'search-result') {
+        if (msg.requestId === searchRequestIdRef.current) {
+          setSearchResult(msg.result);
+        }
+        return;
+      }
+
       if (msg.requestId !== requestIdRef.current) return;
 
       if (msg.type === 'ready') {
@@ -133,10 +143,26 @@ export function useChatAnalyzer() {
     }
   };
 
+  const searchWord = (query: string): void => {
+    const reqId = searchRequestIdRef.current + 1;
+    searchRequestIdRef.current = reqId;
+    if (!query.trim()) {
+      setSearchResult(null);
+      return;
+    }
+    postToWorker({
+      type: 'search-word',
+      requestId: reqId,
+      query,
+    });
+  };
+
   const reset = (): void => {
     requestIdRef.current += 1;
+    searchRequestIdRef.current += 1;
     setReport(null);
     setCandidates([]);
+    setSearchResult(null);
     setError(null);
     setStatus('idle');
   };
@@ -145,12 +171,14 @@ export function useChatAnalyzer() {
     status,
     report,
     candidates,
+    searchResult,
     error,
     options,
     ingestFileList,
     ingestRawFiles,
     selectCandidateChat,
     updateOptions,
+    searchWord,
     reset,
   };
 }

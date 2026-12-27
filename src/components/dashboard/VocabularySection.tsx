@@ -7,6 +7,7 @@ interface VocabularySectionProps {
   includeStopwords: boolean;
   onToggleStopwords: (value: boolean) => void;
   participants: string[];
+  onSelectWord?: (word: string) => void;
 }
 
 export function VocabularySection({
@@ -14,6 +15,7 @@ export function VocabularySection({
   includeStopwords,
   onToggleStopwords,
   participants,
+  onSelectWord,
 }: VocabularySectionProps) {
   const { t } = useI18n();
   const d = t.dashboard.vocabulary;
@@ -42,9 +44,19 @@ export function VocabularySection({
           <ul className="mt-4 space-y-2.5">
             {vocabulary.topWords.slice(0, 12).map((item) => (
               <li key={item.label} className="flex items-center gap-3 text-sm">
-                <span className="w-28 shrink-0 truncate font-medium text-[var(--color-ink)]">
-                  {item.label}
-                </span>
+                {onSelectWord ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectWord(item.label)}
+                    className="w-28 shrink-0 cursor-pointer truncate text-left font-medium text-[var(--color-ink)] underline-offset-4 hover:text-[var(--color-accent)] hover:underline"
+                  >
+                    {item.label}
+                  </button>
+                ) : (
+                  <span className="w-28 shrink-0 truncate font-medium text-[var(--color-ink)]">
+                    {item.label}
+                  </span>
+                )}
                 <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-subtle)]">
                   <div
                     className="h-full rounded-full bg-[#5B21B6]"
@@ -64,14 +76,28 @@ export function VocabularySection({
             <h3 className="text-sm font-semibold text-[var(--color-ink)]">{d.topEmojis}</h3>
             {vocabulary.topEmojis.length > 0 ? (
               <div className="mt-4 flex flex-wrap gap-5">
-                {vocabulary.topEmojis.slice(0, 10).map((e) => (
-                  <div key={e.label} className="flex items-baseline gap-1.5">
-                    <span className="text-2xl leading-none">{e.label}</span>
-                    <span className="tabular-nums text-sm font-medium text-[var(--color-ink-muted)]">
-                      {e.count}
-                    </span>
-                  </div>
-                ))}
+                {vocabulary.topEmojis.slice(0, 10).map((e) =>
+                  onSelectWord ? (
+                    <button
+                      key={e.label}
+                      type="button"
+                      onClick={() => onSelectWord(e.label)}
+                      className="spring-press flex cursor-pointer items-baseline gap-1.5 rounded-lg px-1.5 py-0.5 hover:bg-[var(--color-surface-subtle)]"
+                    >
+                      <span className="text-2xl leading-none">{e.label}</span>
+                      <span className="tabular-nums text-sm font-medium text-[var(--color-ink-muted)]">
+                        {e.count}
+                      </span>
+                    </button>
+                  ) : (
+                    <div key={e.label} className="flex items-baseline gap-1.5">
+                      <span className="text-2xl leading-none">{e.label}</span>
+                      <span className="tabular-nums text-sm font-medium text-[var(--color-ink-muted)]">
+                        {e.count}
+                      </span>
+                    </div>
+                  ),
+                )}
               </div>
             ) : (
               <p className="mt-3 text-sm text-[var(--color-ink-muted)]">{d.noEmojis}</p>

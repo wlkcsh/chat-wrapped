@@ -3,12 +3,14 @@ import {
   prepareChat,
   type PreparedChatData,
 } from '../analytics/analyzeChat';
+import { searchChatTerm } from '../analytics/wordSearch';
 import { parseUploadedFiles } from '../parsers/detectAndParse';
 import type {
   AnalysisOptions,
   ChatCandidate,
   ChatReport,
   RawUploadFile,
+  WordSearchResult,
 } from '../types/chat';
 
 export type WorkerRequest =
@@ -29,6 +31,11 @@ export type WorkerRequest =
       type: 'reanalyze';
       requestId: number;
       options: AnalysisOptions;
+    }
+  | {
+      type: 'search-word';
+      requestId: number;
+      query: string;
     };
 
 export type WorkerResponse =
@@ -41,6 +48,11 @@ export type WorkerResponse =
       type: 'select-chat';
       requestId: number;
       candidates: ChatCandidate[];
+    }
+  | {
+      type: 'search-result';
+      requestId: number;
+      result: WordSearchResult;
     }
   | {
       type: 'error';
@@ -103,6 +115,18 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         type: 'ready',
         requestId: req.requestId,
         report,
+      };
+      self.postMessage(response);
+      return;
+    }
+
+    if (req.type === 'search-word') {
+      if (!cachedPrepared) return;
+      const result = searchChatTerm(cachedPrepared, req.query);
+      const response: WorkerResponse = {
+        type: 'search-result',
+        requestId: req.requestId,
+        result,
       };
       self.postMessage(response);
     }

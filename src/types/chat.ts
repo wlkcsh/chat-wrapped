@@ -215,6 +215,29 @@ export interface ChatReport {
   awards: AwardItem[];
 }
 
+export interface WordSearchMatch {
+  sender: string;
+  timestampMs: number;
+  text: string;
+}
+
+export interface WordSearchSenderStat {
+  sender: string;
+  count: number;
+  sharePct: number;
+}
+
+export interface WordSearchResult {
+  query: string;
+  totalOccurrences: number;
+  matchingMessages: number;
+  firstMention: WordSearchMatch | null;
+  peakMonth: { monthKey: string; count: number } | null;
+  bySender: WordSearchSenderStat[];
+  monthlySeries: Array<{ monthKey: string; count: number }>;
+  sampleMatches: WordSearchMatch[];
+}
+
 export const FORMAT_LABELS: Record<ChatFormat, string> = {
   telegram: 'Telegram JSON',
   instagram: 'Instagram / Messenger',

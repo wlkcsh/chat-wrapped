@@ -71,6 +71,8 @@ export function App() {
           ) : (
             <DashboardView
               report={analyzer.report!}
+              searchResult={analyzer.searchResult}
+              onSearchWord={analyzer.searchWord}
               onToggleStopwords={(value) =>
                 analyzer.updateOptions({ includeStopwords: value })
               }
