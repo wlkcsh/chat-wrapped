@@ -192,6 +192,25 @@ export const en: TranslationDictionary = {
     },
   },
   dashboard: {
+    nav: {
+      allPeople: 'All',
+      spotlightAria: 'Highlight participant',
+      sections: {
+        overview: 'Overview',
+        social: 'Social',
+        words: 'Words',
+        rhythm: 'Rhythm',
+        scoreboard: 'Scoreboard',
+        awards: 'Awards',
+      },
+      chatShare: 'Share of chat',
+      hourlyCurve: '24-hour rhythm',
+      peakLabel: 'Peak',
+      heatmapHoverHint: 'Hover a cell to inspect',
+      less: 'Less',
+      more: 'More',
+      burstMax: (max) => `Max ${max}`,
+    },
     overview: {
       ariaLabel: 'Chat overview metrics',
       totalMessages: 'Total messages',

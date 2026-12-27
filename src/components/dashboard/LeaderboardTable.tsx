@@ -3,9 +3,12 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { formatDurationShort, formatNumber } from '../../analytics/format';
 import { useI18n } from '../../i18n/I18nContext';
 import type { ParticipantSummary } from '../../types/chat';
+import { FALLBACK_COLOR, PersonAvatar, type ParticipantColor } from './participantPalette';
 
 interface LeaderboardTableProps {
   participants: ParticipantSummary[];
+  colorMap: Map<string, ParticipantColor>;
+  spotlightSender: string | null;
 }
 
 type SortKey =
@@ -17,7 +20,11 @@ type SortKey =
   | 'medianReplyMs'
   | 'mediaCount';
 
-export function LeaderboardTable({ participants }: LeaderboardTableProps) {
+export function LeaderboardTable({
+  participants,
+  colorMap,
+  spotlightSender,
+}: LeaderboardTableProps) {
   const { locale, t } = useI18n();
   const d = t.dashboard.leaderboard;
   const [sortKey, setSortKey] = useState<SortKey>('messages');
@@ -49,19 +56,24 @@ export function LeaderboardTable({ participants }: LeaderboardTableProps) {
   });
 
   return (
-    <section className="border-b border-[var(--color-border)] py-10">
-      <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--color-ink)]">
+    <section id="dash-scoreboard" className="bento-card scroll-mt-20 p-5 sm:p-6">
+      <h2 className="font-display text-lg font-bold tracking-tight text-[var(--color-ink)]">
         {d.heading}
       </h2>
-      <div className="mt-5 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[680px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)]">
-              <th className="py-3 pr-4 font-semibold text-[var(--color-ink-muted)]">{d.person}</th>
+              <th className="py-2.5 pr-4 text-xs font-semibold text-[var(--color-ink-muted)]">
+                {d.person}
+              </th>
               {columns.map((col) => {
                 const active = sortKey === col.key;
                 return (
-                  <th key={col.key} className="py-3 px-2 text-right font-semibold text-[var(--color-ink-muted)]">
+                  <th
+                    key={col.key}
+                    className="py-2.5 px-2 text-right text-xs font-semibold text-[var(--color-ink-muted)]"
+                  >
                     <button
                       type="button"
                       onClick={() => handleSort(col.key)}
@@ -81,32 +93,47 @@ export function LeaderboardTable({ participants }: LeaderboardTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-border)]">
-            {sorted.map((p) => (
-              <tr key={p.sender} className="hover:bg-[var(--color-surface-subtle)]/60">
-                <td className="py-3.5 pr-4 font-semibold text-[var(--color-ink)]">{p.sender}</td>
-                <td className="tabular-nums py-3.5 px-2 text-right text-[var(--color-ink)]">
-                  {formatNumber(p.messages, locale)} ({p.sharePct}%)
-                </td>
-                <td className="tabular-nums py-3.5 px-2 text-right text-[var(--color-ink-muted)]">
-                  {p.avgWordsPerMsg}
-                </td>
-                <td className="tabular-nums py-3.5 px-2 text-right text-[var(--color-ink-muted)]">
-                  {p.sessionsStarted}
-                </td>
-                <td className="tabular-nums py-3.5 px-2 text-right text-[var(--color-ink-muted)]">
-                  {p.laughMessages}
-                </td>
-                <td className="tabular-nums py-3.5 px-2 text-right text-[var(--color-ink-muted)]">
-                  {p.jokesLanded}
-                </td>
-                <td className="tabular-nums py-3.5 px-2 text-right text-[var(--color-ink-muted)]">
-                  {p.medianReplyMs !== null ? formatDurationShort(p.medianReplyMs, locale) : d.na}
-                </td>
-                <td className="tabular-nums py-3.5 px-2 text-right text-[var(--color-ink-muted)]">
-                  {p.mediaCount}
-                </td>
-              </tr>
-            ))}
+            {sorted.map((p) => {
+              const color = colorMap.get(p.sender) ?? FALLBACK_COLOR;
+              const dimmed = spotlightSender !== null && spotlightSender !== p.sender;
+              return (
+                <tr
+                  key={p.sender}
+                  className={`transition-opacity duration-200 hover:bg-[var(--color-canvas)] ${
+                    dimmed ? 'opacity-40' : 'opacity-100'
+                  }`}
+                >
+                  <td className="py-3 pr-4">
+                    <span className="inline-flex items-center gap-2.5 font-semibold text-[var(--color-ink)]">
+                      <PersonAvatar name={p.sender} color={color} />
+                      <span>{p.sender}</span>
+                    </span>
+                  </td>
+                  <td className="tabular-nums py-3 px-2 text-right font-medium text-[var(--color-ink)]">
+                    {formatNumber(p.messages, locale)}{' '}
+                    <span className="text-xs text-[var(--color-ink-muted)]">({p.sharePct}%)</span>
+                  </td>
+                  <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
+                    {p.avgWordsPerMsg}
+                  </td>
+                  <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
+                    {p.sessionsStarted}
+                  </td>
+                  <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
+                    {p.laughMessages}
+                  </td>
+                  <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
+                    {p.jokesLanded}
+                  </td>
+                  <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
+                    {p.medianReplyMs !== null ? formatDurationShort(p.medianReplyMs, locale) : d.na}
+                  </td>
+                  <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
+                    {p.mediaCount}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

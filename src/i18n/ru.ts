@@ -196,6 +196,25 @@ export const ru: TranslationDictionary = {
     },
   },
   dashboard: {
+    nav: {
+      allPeople: 'Все',
+      spotlightAria: 'Выделить участника',
+      sections: {
+        overview: 'Обзор',
+        social: 'Общение',
+        words: 'Слова',
+        rhythm: 'Ритм',
+        scoreboard: 'Таблица',
+        awards: 'Титулы',
+      },
+      chatShare: 'Доля в чате',
+      hourlyCurve: 'Ритм по часам',
+      peakLabel: 'Пик',
+      heatmapHoverHint: 'Наведите на ячейку',
+      less: 'Меньше',
+      more: 'Больше',
+      burstMax: (max) => `Макс. ${max}`,
+    },
     overview: {
       ariaLabel: 'Общая статистика чата',
       totalMessages: 'Всего сообщений',

@@ -158,6 +158,25 @@ export interface TranslationDictionary {
     };
   };
   dashboard: {
+    nav: {
+      allPeople: string;
+      spotlightAria: string;
+      sections: {
+        overview: string;
+        social: string;
+        words: string;
+        rhythm: string;
+        scoreboard: string;
+        awards: string;
+      };
+      chatShare: string;
+      hourlyCurve: string;
+      peakLabel: string;
+      heatmapHoverHint: string;
+      less: string;
+      more: string;
+      burstMax: (max: number) => string;
+    };
     overview: {
       ariaLabel: string;
       totalMessages: string;
