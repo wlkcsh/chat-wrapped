@@ -53,7 +53,7 @@ export function Header({ onOpenPrivacy, showGuideLink }: HeaderProps) {
           <button
             type="button"
             aria-label={t.header.toggleThemeAria}
-            onClick={toggleTheme}
+            onClick={(e) => toggleTheme(e.currentTarget)}
             className="spring-press inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
           >
             {theme === 'dark' ? (
