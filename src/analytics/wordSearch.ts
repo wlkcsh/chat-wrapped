@@ -1,4 +1,5 @@
 import type { PreparedChatData } from './analyzeChat';
+import { foldForSearch } from './karakalpak';
 import type { WordSearchMatch, WordSearchResult, WordSearchSenderStat } from '../types/chat';
 
 const SINGLE_WORD_REGEX = /^[\p{L}\p{N}]+(?:['][\p{L}]+)*$/u;
@@ -24,7 +25,7 @@ export function searchChatTerm(
   prepared: PreparedChatData,
   rawQuery: string,
 ): WordSearchResult {
-  const query = rawQuery.trim().toLowerCase().replace(/’/g, "'");
+  const query = foldForSearch(rawQuery.trim());
   const baseMonths = prepared.timing.monthlyTotals.map((m) => m.monthKey);
 
   if (!query) {
@@ -68,18 +69,16 @@ export function searchChatTerm(
     if (isSingleWord) {
       const tokens = tokensByMessage[i];
       for (let t = 0; t < tokens.length; t += 1) {
-        const tok = tokens[t];
-        if (useExact ? tok === query : tok.startsWith(query)) {
+        const foldedTok = foldForSearch(tokens[t]);
+        if (useExact ? foldedTok === query : foldedTok.startsWith(query)) {
           hits += 1;
         }
       }
       if (hits === 0 && !useExact) {
-        const loweredText = msg.text.toLowerCase();
-        hits = countNonOverlapping(loweredText, query);
+        hits = countNonOverlapping(foldForSearch(msg.text), query);
       }
     } else {
-      const loweredText = msg.text.toLowerCase();
-      hits = countNonOverlapping(loweredText, query);
+      hits = countNonOverlapping(foldForSearch(msg.text), query);
     }
 
     if (hits === 0) continue;

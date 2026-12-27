@@ -1,3 +1,9 @@
+import {
+  foldDiacritics,
+  normalizeApostrophes,
+  stripKarakalpakLatinApostrophes,
+} from './karakalpak';
+
 const ENGLISH_STOPWORDS = [
   'the', 'be', 'to', 'of', 'and', 'a', 'in', 'that', 'have', 'i',
   'it', 'for', 'not', 'on', 'with', 'he', 'as', 'you', 'do', 'at',
@@ -69,6 +75,18 @@ const KARAKALPAK_CYRILLIC_STOPWORDS = [
   'келди', 'кетти', 'кеттим', 'келдим', 'айтып', 'корип', 'көрип',
   'ислеп', 'кылып', 'қылып', 'ислеу', 'кылыу', 'қылыў', 'жибер', 'айтып',
   'зат', 'сол', 'енди', 'мана', 'ане', 'ой', 'эй', 'ух', 'хм', 'мм',
+  'бырак', 'шыгар', 'кайдем', 'кв', 'мес', 'онша', 'онща', 'кой', 'койщ', 'ягау',
+  'болд', 'болмайд', 'болмайды', 'болмаса', 'болыпты', 'болыптыго', 'болдыго', 'екенсин',
+  'маган', 'саган', 'оган', 'бизге', 'сизге', 'оларга', 'сосын', 'кейин', 'алдын',
+  'оннан', 'буннан', 'соган', 'бунда', 'сонда', 'билмим', 'билмейм', 'билмеймен',
+  'билмедим', 'билемен', 'деди', 'дедим', 'дейди', 'деймен',
+  'атырман', 'атырм', 'отырман', 'отырм', 'отпан', 'журмен', 'турман',
+  'кел', 'келдик', 'келеди', 'кеттик', 'кетеди', 'бардым', 'бардык', 'барады',
+  'мумкин', 'мукин', 'дурыс', 'дурис', 'тууры', 'тусиникли',
+  'салем', 'ассалаума', 'алейкум', 'рахмет', 'яхши', 'неше', 'нешеде', 'кане',
+  'анау', 'мынау', 'сонау', 'ондай', 'биреу', 'ешким', 'ешзат', 'ешнарсе', 'бирдене',
+  'бир', 'еки', 'уш', 'торт', 'бес', 'коп', 'аз', 'барлык',
+  'солай', 'сондайма', 'солаймане', 'усылай', 'булай',
 ];
 
 const KARAKALPAK_LATIN_STOPWORDS = [
@@ -86,6 +104,14 @@ const KARAKALPAK_LATIN_STOPWORDS = [
   'tagi', "tag'i", 'jane', "ja'ne", 'gana', "g'ana", 'tek',
   'bari', "ba'ri", 'hamme', "ha'mme", 'oz', "o'z", 'ozi', "o'zi",
   'ozim', "o'zim", 'zat',
+  'shigar', 'qaydem', 'kv', 'mes', 'onsha', 'qoy', 'yagaw',
+  'bold', 'bolmaydi', 'bolmasa', 'magan', 'sagan', 'ogan', 'bizge', 'sizge', 'olarga',
+  'sosin', 'keyin', 'aldin', 'onnan', 'sogan', 'sonda', 'bilmim', 'bilmeymen',
+  'dedi', 'dedim', 'deydi', 'atirman', 'otirman', 'turman',
+  'kel', 'keldi', 'keldik', 'ketti', 'kettik', 'bardim', 'baradi',
+  'mumkin', 'duris', 'tuwri', 'tusinikli', 'salem', 'raxmet', 'rahmet',
+  'neshe', 'qane', 'anaw', 'minaw', 'birew', 'eshkim', 'eshzat',
+  'bir', 'eki', 'ush', 'tort', 'bes', 'kop', 'az', 'barliq', 'solay', 'usilay',
 ];
 
 const LAUGH_STOPWORDS = [
@@ -94,6 +120,9 @@ const LAUGH_STOPWORDS = [
   'ах', 'аха', 'ахах', 'ахаха', 'ахахах', 'ахахаха', 'ха', 'хах', 'хаха',
   'хахах', 'хахаха', 'хе', 'хех', 'хехе', 'хи', 'хихи', 'лол', 'кек',
   'ржу', 'ору', 'хд', 'азаз', 'азаза', 'xaxa', 'xaxaxa', 'axax', 'axaxa',
+  'пхах', 'пхаха', 'пхахах', 'пхахаха',
+  'кулдим', 'кулдик', 'кулип', 'жарылдым', 'каттым',
+  'kuldim', 'kuldik', 'kulip', 'jarildim', 'qattim',
 ];
 
 export const MULTILINGUAL_STOPWORDS = new Set<string>([
@@ -105,5 +134,13 @@ export const MULTILINGUAL_STOPWORDS = new Set<string>([
 ]);
 
 export function isStopword(word: string): boolean {
-  return MULTILINGUAL_STOPWORDS.has(word.toLowerCase());
+  const normalized = normalizeApostrophes(word.toLowerCase());
+  if (MULTILINGUAL_STOPWORDS.has(normalized)) return true;
+  const folded = foldDiacritics(normalized);
+  if (folded !== normalized && MULTILINGUAL_STOPWORDS.has(folded)) return true;
+  if (folded.includes("'")) {
+    const stripped = stripKarakalpakLatinApostrophes(folded);
+    if (stripped !== folded && MULTILINGUAL_STOPWORDS.has(stripped)) return true;
+  }
+  return false;
 }

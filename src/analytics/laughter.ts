@@ -1,4 +1,5 @@
 import type { LaughterStat, LaughterSummary, NormalizedMessage } from '../types/chat';
+import { normalizeApostrophes } from './karakalpak';
 
 export interface LaughDetectionResult {
   isLaugh: boolean;
@@ -24,7 +25,7 @@ const TEXT_LAUGH_PATTERNS: Array<{ style: string; regex: RegExp }> = [
   {
     style: 'ржу / ору',
     regex:
-      /(?:^|[^\p{L}])(ржу+|угар\p{L}*|ору+|орал\p{L}*|кулдим|күлдим|кулип|күлип|жарылдым|kuldim|kulip|jarildim)(?=$|[^\p{L}])/giu,
+      /(?:^|[^\p{L}])(ржу+|угар\p{L}*|ору+|орал\p{L}*|кулдим|күлдим|кулдик|күлдик|кулди|күлди|кулип|күлип|кулким|күлким|күлкім|жарылдым|жарылды|каттым|қаттым|k[uú]'?ldim|k[uú]'?ldik|k[uú]'?ldi|k[uú]'?lip|k[uú]'?lkim|jarildim|jarildi|qattim)(?=$|[^\p{L}])/giu,
   },
 ];
 
@@ -66,9 +67,10 @@ export function detectLaughter(text: string): LaughDetectionResult {
   let matchedStyle: string | null = null;
   let longestRun = '';
 
-  const scanPattern = (style: string, regex: RegExp): void => {
+  const normalizedText = normalizeApostrophes(text);
+  const scanPattern = (style: string, regex: RegExp, source: string = text): void => {
     regex.lastIndex = 0;
-    let match: RegExpExecArray | null = regex.exec(text);
+    let match: RegExpExecArray | null = regex.exec(source);
     while (match !== null) {
       if (!matchedStyle) {
         matchedStyle = style;
@@ -77,7 +79,7 @@ export function detectLaughter(text: string): LaughDetectionResult {
       if (token.length > longestRun.length) {
         longestRun = token;
       }
-      match = regex.exec(text);
+      match = regex.exec(source);
     }
   };
 
@@ -90,7 +92,7 @@ export function detectLaughter(text: string): LaughDetectionResult {
 
   for (let i = 0; i < TEXT_LAUGH_PATTERNS.length; i += 1) {
     const p = TEXT_LAUGH_PATTERNS[i];
-    scanPattern(p.style, p.regex);
+    scanPattern(p.style, p.regex, normalizedText);
   }
 
   if (hasNonAscii(text)) {

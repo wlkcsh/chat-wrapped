@@ -1,9 +1,10 @@
 import type { CountItem, NormalizedMessage, SignatureWord, VocabularySummary } from '../types/chat';
+import { foldDiacritics, normalizeApostrophes } from './karakalpak';
 import { isKeysmashLaughWord } from './laughter';
 import { isStopword } from './stopwords';
 
 const URL_REGEX = /(?:https?:\/\/|www\.)\S+/gi;
-const WORD_REGEX = /[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu;
+const WORD_REGEX = /[\p{L}\p{N}]+(?:['’‘ʻʼ`][\p{L}]+)*/gu;
 const EMOJI_TEST = /\p{Extended_Pictographic}/u;
 const PURE_NUMBER = /^\d+$/;
 const REPEATED_LAUGH_WORD =
@@ -55,7 +56,7 @@ export function tokenizeWords(text: string): string[] {
     const raw = rawMatches[i];
     if (raw.length < 2) continue;
     const lowered = raw.toLowerCase();
-    const normalized = lowered.includes('’') ? lowered.replace(/’/g, "'") : lowered;
+    const normalized = normalizeApostrophes(lowered);
     const firstCode = normalized.charCodeAt(0);
     if (firstCode >= 48 && firstCode <= 57 && PURE_NUMBER.test(normalized)) continue;
     tokens.push(normalized);
@@ -98,6 +99,30 @@ function isFilteredOut(token: string, includeStopwords: boolean): boolean {
   return REPEATED_LAUGH_WORD.test(token) || isKeysmashLaughWord(token);
 }
 
+function pickDisplayForm(
+  key: string,
+  surfaceForms: Map<string, Map<string, number>>,
+): string {
+  const forms = surfaceForms.get(key);
+  if (!forms || forms.size === 0) return key;
+  return Array.from(forms.entries()).sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  )[0][0];
+}
+
+function recordSurfaceForm(
+  surfaceForms: Map<string, Map<string, number>>,
+  key: string,
+  surface: string,
+): void {
+  let forms = surfaceForms.get(key);
+  if (!forms) {
+    forms = new Map<string, number>();
+    surfaceForms.set(key, forms);
+  }
+  forms.set(surface, (forms.get(surface) ?? 0) + 1);
+}
+
 export function computeVocabularyFromPrepared(
   messages: NormalizedMessage[],
   tokensByMessage: string[][],
@@ -107,6 +132,8 @@ export function computeVocabularyFromPrepared(
   const globalWords = new Map<string, number>();
   const globalBigrams = new Map<string, number>();
   const globalEmojis = new Map<string, number>();
+  const wordSurfaceForms = new Map<string, Map<string, number>>();
+  const bigramSurfaceForms = new Map<string, Map<string, number>>();
 
   const senderWords = new Map<string, Map<string, number>>();
   const senderWordTotals = new Map<string, number>();
@@ -142,8 +169,10 @@ export function computeVocabularyFromPrepared(
     for (let t = 0; t < tokens.length; t += 1) {
       const token = tokens[t];
       if (isFilteredOut(token, includeStopwords)) continue;
-      globalWords.set(token, (globalWords.get(token) ?? 0) + 1);
-      sWords.set(token, (sWords.get(token) ?? 0) + 1);
+      const key = foldDiacritics(token);
+      globalWords.set(key, (globalWords.get(key) ?? 0) + 1);
+      recordSurfaceForm(wordSurfaceForms, key, token);
+      sWords.set(key, (sWords.get(key) ?? 0) + 1);
       senderWordTotals.set(sender, (senderWordTotals.get(sender) ?? 0) + 1);
       totalFilteredWords += 1;
     }
@@ -155,7 +184,9 @@ export function computeVocabularyFromPrepared(
         continue;
       }
       const phrase = `${a} ${b}`;
-      globalBigrams.set(phrase, (globalBigrams.get(phrase) ?? 0) + 1);
+      const phraseKey = `${foldDiacritics(a)} ${foldDiacritics(b)}`;
+      globalBigrams.set(phraseKey, (globalBigrams.get(phraseKey) ?? 0) + 1);
+      recordSurfaceForm(bigramSurfaceForms, phraseKey, phrase);
     }
   }
 
@@ -166,16 +197,16 @@ export function computeVocabularyFromPrepared(
     const minCount = sTotal >= 80 ? 3 : 2;
     const candidates: SignatureWord[] = [];
 
-    for (const [word, count] of counts.entries()) {
+    for (const [wordKey, count] of counts.entries()) {
       if (count < minCount) continue;
-      const gCount = globalWords.get(word) ?? count;
+      const gCount = globalWords.get(wordKey) ?? count;
       const otherCount = gCount - count;
       const senderRate = count / Math.max(1, sTotal);
       const otherRate = (otherCount + 1) / (otherTotal + 100);
       const lift = senderRate / otherRate;
       if (lift >= 1.4 || counts.size <= 5) {
         candidates.push({
-          word,
+          word: pickDisplayForm(wordKey, wordSurfaceForms),
           count,
           lift: Number(lift.toFixed(2)),
         });
@@ -192,18 +223,24 @@ export function computeVocabularyFromPrepared(
   }
 
   const filteredBigrams = new Map<string, number>();
-  for (const [phrase, count] of globalBigrams.entries()) {
+  for (const [phraseKey, count] of globalBigrams.entries()) {
     if (count >= 2) {
-      filteredBigrams.set(phrase, count);
+      filteredBigrams.set(phraseKey, count);
     }
   }
 
   return {
-    topWords: mapToSortedItems(globalWords, 20),
+    topWords: mapToSortedItems(globalWords, 20).map((item) => ({
+      label: pickDisplayForm(item.label, wordSurfaceForms),
+      count: item.count,
+    })),
     topBigrams: mapToSortedItems(
       filteredBigrams.size > 0 ? filteredBigrams : globalBigrams,
       12,
-    ),
+    ).map((item) => ({
+      label: pickDisplayForm(item.label, bigramSurfaceForms),
+      count: item.count,
+    })),
     topEmojis: mapToSortedItems(globalEmojis, 15),
     signatureWordsBySender,
     topEmojisBySender,
