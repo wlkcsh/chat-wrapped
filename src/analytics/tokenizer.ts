@@ -1,0 +1,179 @@
+import type { CountItem, NormalizedMessage, SignatureWord, VocabularySummary } from '../types/chat';
+import { isStopword } from './stopwords';
+
+const URL_REGEX = /(?:https?:\/\/|www\.)\S+/gi;
+const WORD_REGEX = /[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu;
+const EMOJI_TEST = /\p{Extended_Pictographic}/u;
+const PURE_NUMBER = /^\d+$/;
+const REPEATED_LAUGH_WORD =
+  /^(?:(?:ha){2,}h?|(?:he){2,}h?|(?:hi){2,}h?|(?:ха){2,}х?|(?:ах){2,}а*|(?:хе){2,}х?|(?:хи){2,}х?|(?:xa){2,}x?|(?:ax){2,}a*)$/iu;
+
+const graphemeSegmenter =
+  typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    : null;
+
+export function stripUrls(text: string): string {
+  return text.replace(URL_REGEX, ' ');
+}
+
+export function countUrls(text: string): number {
+  const matches = text.match(URL_REGEX);
+  return matches ? matches.length : 0;
+}
+
+export function tokenizeWords(text: string): string[] {
+  const cleaned = stripUrls(text);
+  const rawMatches = cleaned.match(WORD_REGEX);
+  if (!rawMatches) return [];
+
+  const tokens: string[] = [];
+  for (const raw of rawMatches) {
+    const normalized = raw.toLowerCase().replace(/’/g, "'");
+    if (normalized.length < 2) continue;
+    if (PURE_NUMBER.test(normalized)) continue;
+    tokens.push(normalized);
+  }
+  return tokens;
+}
+
+export function extractEmojis(text: string): string[] {
+  if (!text) return [];
+  const emojis: string[] = [];
+  if (graphemeSegmenter) {
+    for (const seg of graphemeSegmenter.segment(text)) {
+      if (EMOJI_TEST.test(seg.segment)) {
+        emojis.push(seg.segment);
+      }
+    }
+    return emojis;
+  }
+
+  for (const char of text) {
+    if (EMOJI_TEST.test(char)) {
+      emojis.push(char);
+    }
+  }
+  return emojis;
+}
+
+function mapToSortedItems(map: Map<string, number>, limit: number): CountItem[] {
+  return Array.from(map.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([label, count]) => ({ label, count }));
+}
+
+function isFilteredOut(token: string, includeStopwords: boolean): boolean {
+  if (includeStopwords) return false;
+  return isStopword(token) || REPEATED_LAUGH_WORD.test(token);
+}
+
+export function computeVocabulary(
+  messages: NormalizedMessage[],
+  includeStopwords: boolean,
+): VocabularySummary {
+  const globalWords = new Map<string, number>();
+  const globalBigrams = new Map<string, number>();
+  const globalEmojis = new Map<string, number>();
+
+  const senderWords = new Map<string, Map<string, number>>();
+  const senderWordTotals = new Map<string, number>();
+  const senderEmojis = new Map<string, Map<string, number>>();
+
+  let totalFilteredWords = 0;
+
+  for (const msg of messages) {
+    if (!msg.text) continue;
+
+    const emojis = extractEmojis(msg.text);
+    if (emojis.length > 0) {
+      let sEmojis = senderEmojis.get(msg.sender);
+      if (!sEmojis) {
+        sEmojis = new Map<string, number>();
+        senderEmojis.set(msg.sender, sEmojis);
+      }
+      for (const emoji of emojis) {
+        globalEmojis.set(emoji, (globalEmojis.get(emoji) ?? 0) + 1);
+        sEmojis.set(emoji, (sEmojis.get(emoji) ?? 0) + 1);
+      }
+    }
+
+    const tokens = tokenizeWords(msg.text);
+    if (tokens.length === 0) continue;
+
+    let sWords = senderWords.get(msg.sender);
+    if (!sWords) {
+      sWords = new Map<string, number>();
+      senderWords.set(msg.sender, sWords);
+    }
+
+    for (const token of tokens) {
+      if (isFilteredOut(token, includeStopwords)) continue;
+      globalWords.set(token, (globalWords.get(token) ?? 0) + 1);
+      sWords.set(token, (sWords.get(token) ?? 0) + 1);
+      senderWordTotals.set(msg.sender, (senderWordTotals.get(msg.sender) ?? 0) + 1);
+      totalFilteredWords += 1;
+    }
+
+    for (let i = 0; i < tokens.length - 1; i += 1) {
+      const a = tokens[i];
+      const b = tokens[i + 1];
+      if (!includeStopwords && (isFilteredOut(a, false) || isFilteredOut(b, false))) {
+        continue;
+      }
+      const phrase = `${a} ${b}`;
+      globalBigrams.set(phrase, (globalBigrams.get(phrase) ?? 0) + 1);
+    }
+  }
+
+  const signatureWordsBySender: Record<string, SignatureWord[]> = {};
+  for (const [sender, counts] of senderWords.entries()) {
+    const sTotal = senderWordTotals.get(sender) ?? 0;
+    const otherTotal = Math.max(1, totalFilteredWords - sTotal);
+    const minCount = sTotal >= 80 ? 3 : 2;
+    const candidates: SignatureWord[] = [];
+
+    for (const [word, count] of counts.entries()) {
+      if (count < minCount) continue;
+      const gCount = globalWords.get(word) ?? count;
+      const otherCount = gCount - count;
+      const senderRate = count / Math.max(1, sTotal);
+      const otherRate = (otherCount + 1) / (otherTotal + 100);
+      const lift = senderRate / otherRate;
+      if (lift >= 1.4 || counts.size <= 5) {
+        candidates.push({
+          word,
+          count,
+          lift: Number(lift.toFixed(2)),
+        });
+      }
+    }
+
+    candidates.sort((a, b) => b.lift - a.lift || b.count - a.count);
+    signatureWordsBySender[sender] = candidates.slice(0, 5);
+  }
+
+  const topEmojisBySender: Record<string, CountItem[]> = {};
+  for (const [sender, eMap] of senderEmojis.entries()) {
+    topEmojisBySender[sender] = mapToSortedItems(eMap, 5);
+  }
+
+  const filteredBigrams = new Map<string, number>();
+  for (const [phrase, count] of globalBigrams.entries()) {
+    if (count >= 2) {
+      filteredBigrams.set(phrase, count);
+    }
+  }
+
+  return {
+    topWords: mapToSortedItems(globalWords, 20),
+    topBigrams: mapToSortedItems(
+      filteredBigrams.size > 0 ? filteredBigrams : globalBigrams,
+      12,
+    ),
+    topEmojis: mapToSortedItems(globalEmojis, 15),
+    signatureWordsBySender,
+    topEmojisBySender,
+  };
+}

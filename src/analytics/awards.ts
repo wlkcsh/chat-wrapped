@@ -1,0 +1,164 @@
+import { ruPlural, type Locale } from '../i18n/types';
+import type {
+  AwardItem,
+  ChatReport,
+  ComedySummary,
+  LaughterSummary,
+  ParticipantSummary,
+  StartersSummary,
+  TimingSummary,
+} from '../types/chat';
+import { formatDurationShort } from './format';
+
+export function buildAwards(
+  participants: ParticipantSummary[],
+  starters: StartersSummary,
+  laughter: LaughterSummary,
+  comedy: ComedySummary,
+  timing: TimingSummary,
+  locale: Locale = 'en',
+): AwardItem[] {
+  const awards: AwardItem[] = [];
+  const isRu = locale === 'ru';
+
+  const topStarter = starters.bySender[0];
+  if (topStarter && topStarter.count > 0) {
+    awards.push({
+      id: 'icebreaker',
+      title: isRu ? 'Зачинщик' : 'The Icebreaker',
+      winner: topStarter.sender,
+      headlineStat: isRu
+        ? `${topStarter.count} ${ruPlural(topStarter.count, 'старт', 'старта', 'стартов')}`
+        : `${topStarter.count} starts`,
+      detail: isRu
+        ? `Начинал(а) ${topStarter.sharePct}% диалогов после паузы от ${starters.gapHours} ч.`
+        : `Started ${topStarter.sharePct}% of conversations after ${starters.gapHours}h+ of silence.`,
+      accent: '#204CE5',
+    });
+  }
+
+  const topComedian = comedy.bySender[0];
+  if (topComedian && topComedian.jokesLanded > 0) {
+    awards.push({
+      id: 'comedy-mvp',
+      title: isRu ? 'Главный комик' : 'Comedy MVP',
+      winner: topComedian.sender,
+      headlineStat: isRu
+        ? `${topComedian.jokesLanded} ${ruPlural(topComedian.jokesLanded, 'шутка зашла', 'шутки зашло', 'шуток зашло')}`
+        : `${topComedian.jokesLanded} laughs landed`,
+      detail: isRu
+        ? `Вызывал(а) смех ${topComedian.comedyRatePer100} раз на 100 сообщений.`
+        : `Sparked ${topComedian.comedyRatePer100} laugh reactions per 100 messages sent.`,
+      accent: '#D94226',
+    });
+  }
+
+  const topLaugher = laughter.bySender[0];
+  if (topLaugher && topLaugher.laughMessages > 0) {
+    awards.push({
+      id: 'chief-giggler',
+      title: isRu ? 'Главный хохотун' : 'Chief Giggler',
+      winner: topLaugher.sender,
+      headlineStat: isRu
+        ? `${topLaugher.laughMessages} ${ruPlural(topLaugher.laughMessages, 'смех', 'смеха', 'смехов')}`
+        : `${topLaugher.laughMessages} laughs`,
+      detail: isRu
+        ? `Смеялся(лась) в ${topLaugher.laughRatePct}% сообщений, чаще всего: ${topLaugher.favoriteStyle}.`
+        : `Laughed in ${topLaugher.laughRatePct}% of messages, mostly using ${topLaugher.favoriteStyle}.`,
+      accent: '#0F6E52',
+    });
+  }
+
+  const topOwl = timing.nightOwlBySender[0];
+  if (topOwl && topOwl.count >= 3) {
+    awards.push({
+      id: 'night-owl',
+      title: isRu ? 'Полуночник' : 'Night Owl',
+      winner: topOwl.label,
+      headlineStat: isRu ? `${topOwl.count} сообщ.` : `${topOwl.count} msgs`,
+      detail: isRu
+        ? 'Больше всего сообщений с полуночи до 5 утра.'
+        : 'Most active between midnight and 5 AM local time.',
+      accent: '#5B21B6',
+    });
+  }
+
+  const eligibleResponders = timing.responseBySender.filter((r) => r.replyCount >= 5);
+  const fastest = eligibleResponders[0];
+  if (fastest) {
+    awards.push({
+      id: 'speed-demon',
+      title: isRu ? 'Молниеносный ответ' : 'Speed Demon',
+      winner: fastest.sender,
+      headlineStat: formatDurationShort(fastest.medianReplyMs, locale),
+      detail: isRu
+        ? `Самый быстрый медианный ответ за ${fastest.replyCount} реплик.`
+        : `Fastest median reply across ${fastest.replyCount} back-and-forth turns.`,
+      accent: '#0F3554',
+    });
+  }
+
+  const byAvgWords = [...participants].sort((a, b) => b.avgWordsPerMsg - a.avgWordsPerMsg);
+  const novelist = byAvgWords[0];
+  if (novelist && novelist.avgWordsPerMsg >= 3) {
+    awards.push({
+      id: 'novelist',
+      title: isRu ? 'Писатель-романист' : 'The Novelist',
+      winner: novelist.sender,
+      headlineStat: isRu
+        ? `${novelist.avgWordsPerMsg} сл./сообщ.`
+        : `${novelist.avgWordsPerMsg} words/msg`,
+      detail: isRu
+        ? 'Пишет самые длинные и подробные сообщения.'
+        : 'Writes the richest, longest messages per send.',
+      accent: '#A14B0C',
+    });
+  }
+
+  const byBurst = [...starters.bySender].sort((a, b) => b.maxBurstLength - a.maxBurstLength);
+  const burster = byBurst[0];
+  if (burster && burster.maxBurstLength >= 3) {
+    awards.push({
+      id: 'burst-texter',
+      title: isRu ? 'Серийный отправитель' : 'Burst Texter',
+      winner: burster.sender,
+      headlineStat: isRu
+        ? `${burster.maxBurstLength} подряд`
+        : `${burster.maxBurstLength} in a row`,
+      detail: isRu
+        ? `Отправлял(а) сообщения сериями ${burster.doubleTextCount} раз.`
+        : `Hit Enter repeatedly across ${burster.doubleTextCount} multi-message turns.`,
+      accent: '#271B3D',
+    });
+  }
+
+  const byQuestions = [...participants].sort((a, b) => b.questions - a.questions);
+  const curious = byQuestions[0];
+  if (curious && curious.questions >= 3) {
+    awards.push({
+      id: 'curiosity-officer',
+      title: isRu ? 'Мастер вопросов' : 'Curiosity Officer',
+      winner: curious.sender,
+      headlineStat: isRu
+        ? `${curious.questions} ${ruPlural(curious.questions, 'вопрос', 'вопроса', 'вопросов')}`
+        : `${curious.questions} questions`,
+      detail: isRu
+        ? 'Поддерживал(а) беседу наибольшим числом вопросов.'
+        : 'Kept the conversation moving with the most question marks.',
+      accent: '#1E5B70',
+    });
+  }
+
+  return awards;
+}
+
+export function getLocalizedAwards(report: ChatReport, locale: Locale): AwardItem[] {
+  return buildAwards(
+    report.participants,
+    report.starters,
+    report.laughter,
+    report.comedy,
+    report.timing,
+    locale,
+  );
+}

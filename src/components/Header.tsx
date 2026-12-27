@@ -1,0 +1,78 @@
+import { Lock } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
+import type { Locale } from '../i18n/types';
+
+interface HeaderProps {
+  onOpenPrivacy: () => void;
+  showGuideLink: boolean;
+}
+
+const LOCALES: Locale[] = ['en', 'ru'];
+
+export function Header({ onOpenPrivacy, showGuideLink }: HeaderProps) {
+  const { locale, setLocale, t } = useI18n();
+
+  return (
+    <header className="apple-glass-chrome sticky top-0 z-30">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
+        <a
+          href="#top"
+          className="font-display shrink-0 text-xl font-extrabold tracking-tight text-[var(--color-ink)]"
+        >
+          ChatWrapped
+        </a>
+
+        <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-6">
+          {showGuideLink && (
+            <a
+              href="#export-guide"
+              className="hidden text-sm font-medium text-[var(--color-ink-muted)] transition-colors duration-150 hover:text-[var(--color-ink)] md:inline"
+            >
+              {t.header.howToExport}
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={onOpenPrivacy}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-medium text-[var(--color-ink-muted)] transition-colors duration-150 hover:text-[var(--color-ink)]"
+          >
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{t.header.privacyProof}</span>
+          </button>
+          <a
+            href="https://github.com"
+            target="_blank"
+            rel="noreferrer"
+            className="hidden shrink-0 text-sm font-medium text-[var(--color-ink-muted)] transition-colors duration-150 hover:text-[var(--color-ink)] sm:inline"
+          >
+            GitHub
+          </a>
+          <div
+            role="group"
+            aria-label={t.header.languageAria}
+            className="inline-flex shrink-0 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-0.5"
+          >
+            {LOCALES.map((code) => {
+              const active = locale === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLocale(code)}
+                  className={`spring-press cursor-pointer rounded px-2 py-1 text-xs font-semibold uppercase ${
+                    active
+                      ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm'
+                      : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                  }`}
+                >
+                  {code}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}
