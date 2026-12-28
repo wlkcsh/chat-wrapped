@@ -131,7 +131,7 @@ export function prepareChat(parsed: ParsedChat): PreparedChatData {
   const laughter = analyzeLaughter(messages, laughDetections, msgCounts);
   const comedy = analyzeComedy(messages, laughFlags, msgCounts, laughDetections);
   const timing = analyzeTiming(messages);
-  const extras = analyzeExtras(messages, parsed.groupLore);
+  const extras = analyzeExtras(messages, parsed.groupLore, tokensByMessage);
 
   const firstTimestampMs = messages[0]?.timestampMs ?? 0;
   const lastTimestampMs = messages[messages.length - 1]?.timestampMs ?? 0;

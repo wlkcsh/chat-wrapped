@@ -130,6 +130,7 @@ export const en: TranslationDictionary = {
       laughter: 'Laughter',
       vocabulary: 'Words',
       stickers: 'Stickers',
+      profanity: 'Spice',
       rhythm: 'Rhythm',
       speed: 'Speed',
       awards: 'Awards',
@@ -171,6 +172,16 @@ export const en: TranslationDictionary = {
       stickersFavEmoji: (emoji) => `Favorite: ${emoji}`,
       stickersTopVibes: (emojis) => `Top sticker moods: ${emojis}`,
       stickersFootnote: 'Counted across all sticker messages in this chat',
+      profanityTitle: 'Who swears the most',
+      profanitySubtitle: (ratePct, topWord) =>
+        topWord
+          ? `${ratePct}% of messages · favorite: ${topWord}`
+          : `${ratePct}% of messages contain spicy language`,
+      profanityBigLabel: (_count, total) => `swears out of ${total} total`,
+      profanityRateMeta: (ratePct, topWord) =>
+        topWord ? `${ratePct}% of msgs · top: ${topWord}` : `${ratePct}% of msgs`,
+      profanityTopWords: (words) => `Top masked words: ${words}`,
+      profanityFootnote: 'Auto-masked across English, Russian, and Karakalpak',
       rhythmTitle: 'When the chat wakes up',
       rhythmPeakHeadline: (weekdayPlural, hour) => `${weekdayPlural} at ${hour}`,
       rhythmBusiestSub: (dateKey, count) => `Busiest single day: ${dateKey} (${count} msgs)`,
@@ -208,6 +219,8 @@ export const en: TranslationDictionary = {
       duoFavStyle: 'Favorite laugh style',
       duoTotalStickers: 'Total stickers',
       duoTopMoods: 'Top sticker moods',
+      duoTotalSwears: 'Total swears',
+      duoTopSwears: 'Top masked words',
     },
   },
   dashboard: {
@@ -352,6 +365,10 @@ export const en: TranslationDictionary = {
       stickersTitle: 'Who sends stickers most',
       stickersTotal: (n) => `${n} ${n === 1 ? 'sticker' : 'stickers'}`,
       topStickerVibes: 'Top sticker moods',
+      profanityTitle: 'Who swears the most',
+      profanityTotal: (n) => `${n} ${n === 1 ? 'swear' : 'swears'}`,
+      profanityRate: (pct) => `${pct}% of msgs`,
+      profanityTopWords: 'Most used (masked)',
     },
   },
   footer: {

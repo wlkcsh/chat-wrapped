@@ -2,6 +2,7 @@ import { formatDurationShort, formatShortDate } from '../../analytics/format';
 import { useI18n } from '../../i18n/I18nContext';
 import type { SocialExtrasSummary } from '../../types/chat';
 import { FALLBACK_COLOR, PersonAvatar, type ParticipantColor } from './participantPalette';
+import { ProfanityBentoCard } from './ProfanityBentoCard';
 import { StickersBentoCard } from './StickersBentoCard';
 
 interface ExtrasBentoSectionProps {
@@ -23,12 +24,21 @@ export function ExtrasBentoSection({
   const hasLinks = extras.links.totalLinks > 0;
   const hasVoice = extras.voiceDurationBySender.length > 0;
   const hasStickers = extras.stickers.totalStickers > 0;
+  const hasProfanity = extras.profanity.totalSwears > 0;
   const hasLore =
     extras.groupLore.titleHistory.length > 0 ||
     extras.groupLore.photoChanges > 0 ||
     extras.groupLore.pinEvents > 0;
 
-  if (!hasReplies && !hasReactions && !hasLinks && !hasVoice && !hasStickers && !hasLore) {
+  if (
+    !hasReplies &&
+    !hasReactions &&
+    !hasLinks &&
+    !hasVoice &&
+    !hasStickers &&
+    !hasProfanity &&
+    !hasLore
+  ) {
     return null;
   }
 
@@ -37,6 +47,13 @@ export function ExtrasBentoSection({
       {hasStickers && (
         <StickersBentoCard
           stickers={extras.stickers}
+          colorMap={colorMap}
+          spotlightSender={spotlightSender}
+        />
+      )}
+      {hasProfanity && (
+        <ProfanityBentoCard
+          profanity={extras.profanity}
           colorMap={colorMap}
           spotlightSender={spotlightSender}
         />

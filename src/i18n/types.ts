@@ -97,6 +97,7 @@ export interface TranslationDictionary {
       laughter: string;
       vocabulary: string;
       stickers: string;
+      profanity: string;
       rhythm: string;
       speed: string;
       awards: string;
@@ -134,6 +135,12 @@ export interface TranslationDictionary {
       stickersFavEmoji: (emoji: string) => string;
       stickersTopVibes: (emojis: string) => string;
       stickersFootnote: string;
+      profanityTitle: string;
+      profanitySubtitle: (ratePct: number, topWord?: string) => string;
+      profanityBigLabel: (count: number, total: number) => string;
+      profanityRateMeta: (ratePct: number, topWord?: string) => string;
+      profanityTopWords: (words: string) => string;
+      profanityFootnote: string;
       rhythmTitle: string;
       rhythmPeakHeadline: (weekdayPlural: string, hour: string) => string;
       rhythmBusiestSub: (dateKey: string, count: number) => string;
@@ -171,6 +178,8 @@ export interface TranslationDictionary {
       duoFavStyle: string;
       duoTotalStickers: string;
       duoTopMoods: string;
+      duoTotalSwears: string;
+      duoTopSwears: string;
     };
   };
   dashboard: {
@@ -312,6 +321,10 @@ export interface TranslationDictionary {
       stickersTitle: string;
       stickersTotal: (n: number) => string;
       topStickerVibes: string;
+      profanityTitle: string;
+      profanityTotal: (n: number) => string;
+      profanityRate: (pct: number) => string;
+      profanityTopWords: string;
     };
   };
   footer: {

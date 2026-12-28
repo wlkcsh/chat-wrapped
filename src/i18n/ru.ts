@@ -131,6 +131,7 @@ export const ru: TranslationDictionary = {
       laughter: 'Смех',
       vocabulary: 'Слова',
       stickers: 'Стикеры',
+      profanity: 'Мат',
       rhythm: 'Ритм',
       speed: 'Скорость',
       awards: 'Титулы',
@@ -174,6 +175,17 @@ export const ru: TranslationDictionary = {
       stickersFavEmoji: (emoji) => `Любимый: ${emoji}`,
       stickersTopVibes: (emojis) => `Топ эмоций стикеров: ${emojis}`,
       stickersFootnote: 'Считаются все отправленные стикеры в этом чате',
+      profanityTitle: 'Кто матерится больше всех',
+      profanitySubtitle: (ratePct, topWord) =>
+        topWord
+          ? `В ${ratePct}% сообщений · любимое: ${topWord}`
+          : `В ${ratePct}% сообщений встречается мат`,
+      profanityBigLabel: (count, total) =>
+        `${ruPlural(count, 'мат', 'мата', 'матов')} из ${total}`,
+      profanityRateMeta: (ratePct, topWord) =>
+        topWord ? `${ratePct}% сообщ. · топ: ${topWord}` : `${ratePct}% сообщ.`,
+      profanityTopWords: (words) => `Топ слов (скрыто): ${words}`,
+      profanityFootnote: 'Автоматически замаскировано (RU, EN, KAA)',
       rhythmTitle: 'Когда чат оживает',
       rhythmPeakHeadline: (weekdayPlural, hour) => `${weekdayPlural} в ${hour}`,
       rhythmBusiestSub: (dateKey, count) => `Самый активный день: ${dateKey} (${count} сообщ.)`,
@@ -213,6 +225,8 @@ export const ru: TranslationDictionary = {
       duoFavStyle: 'Главный стиль смеха',
       duoTotalStickers: 'Всего стикеров',
       duoTopMoods: 'Топ эмоций',
+      duoTotalSwears: 'Всего матов',
+      duoTopSwears: 'Топ слов',
     },
   },
   dashboard: {
@@ -359,6 +373,10 @@ export const ru: TranslationDictionary = {
       stickersTitle: 'Кто чаще кидает стикеры',
       stickersTotal: (n) => `${n} ${ruPlural(n, 'стикер', 'стикера', 'стикеров')}`,
       topStickerVibes: 'Топ эмоций стикеров',
+      profanityTitle: 'Кто матерится больше всех',
+      profanityTotal: (n) => `${n} ${ruPlural(n, 'мат', 'мата', 'матов')}`,
+      profanityRate: (pct) => `${pct}% сообщ.`,
+      profanityTopWords: 'Частые слова (скрыто)',
     },
   },
   footer: {

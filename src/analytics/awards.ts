@@ -286,6 +286,26 @@ export function buildAwards(
         accent: '#C026D3',
       });
     }
+
+    const topSwearer = extras.profanity.bySender[0];
+    if (topSwearer && topSwearer.swearCount >= 5) {
+      awards.push({
+        id: 'sailor-mouth',
+        title: isKaa ? 'Тили өткир' : isRu ? 'Главный сапожник' : 'Sailor Mouth',
+        winner: topSwearer.sender,
+        headlineStat: isKaa
+          ? `${topSwearer.swearCount} сөгис`
+          : isRu
+            ? `${topSwearer.swearCount} ${ruPlural(topSwearer.swearCount, 'мат', 'мата', 'матов')}`
+            : `${topSwearer.swearCount} swears`,
+        detail: isKaa
+          ? `Хабарларының ${topSwearer.swearRatePct}% бөлиминде өткир сөзлер қолланған.`
+          : isRu
+            ? `Матерится в ${topSwearer.swearRatePct}% своих сообщений.`
+            : `Used spicy language in ${topSwearer.swearRatePct}% of messages.`,
+        accent: '#BE123C',
+      });
+    }
   }
 
   return awards;

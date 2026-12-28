@@ -256,6 +256,22 @@ export interface StickersSummary {
   topEmojis: CountItem[];
 }
 
+export interface ProfanitySenderStat {
+  sender: string;
+  swearCount: number;
+  swearMessages: number;
+  swearRatePct: number;
+  sharePct: number;
+  topWord?: string;
+}
+
+export interface ProfanitySummary {
+  totalSwears: number;
+  totalSwearMessages: number;
+  bySender: ProfanitySenderStat[];
+  topWords: CountItem[];
+}
+
 export interface SocialExtrasSummary {
   replyPairs: ReplyPairStat[];
   reactions: {
@@ -272,6 +288,7 @@ export interface SocialExtrasSummary {
   voiceDurationBySender: Array<{ sender: string; totalSeconds: number; count: number }>;
   editedBySender: Array<{ sender: string; count: number }>;
   stickers: StickersSummary;
+  profanity: ProfanitySummary;
   groupLore: GroupLoreSummary;
 }
 

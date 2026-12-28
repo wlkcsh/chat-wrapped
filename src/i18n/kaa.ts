@@ -130,6 +130,7 @@ export const kaa: TranslationDictionary = {
       laughter: 'Күлки',
       vocabulary: 'Сөзлер',
       stickers: 'Стикерлер',
+      profanity: 'Сөгис',
       rhythm: 'Ырғақ',
       speed: 'Тезлик',
       awards: 'Атақлар',
@@ -171,6 +172,16 @@ export const kaa: TranslationDictionary = {
       stickersFavEmoji: (emoji) => `Сүйикли: ${emoji}`,
       stickersTopVibes: (emojis) => `Топ стикер эмоциялары: ${emojis}`,
       stickersFootnote: 'Чаттағы барлық стикер хабарлары есапланды',
+      profanityTitle: 'Ким көбирек сөгинеди',
+      profanitySubtitle: (ratePct, topWord) =>
+        topWord
+          ? `Хабарлардың ${ratePct}% · көбинесе: ${topWord}`
+          : `Хабарлардың ${ratePct}% өткир сөз бар`,
+      profanityBigLabel: (_count, total) => `сөгис (${total} ишинен)`,
+      profanityRateMeta: (ratePct, topWord) =>
+        topWord ? `${ratePct}% хабар · топ: ${topWord}` : `${ratePct}% хабар`,
+      profanityTopWords: (words) => `Топ сөзлер (жасырын): ${words}`,
+      profanityFootnote: 'Инглис, рус ҳәм қарақалпақ тиллеринде автомат жасырылған',
       rhythmTitle: 'Чат қашан қызыйды',
       rhythmPeakHeadline: (weekdayPlural, hour) => `${weekdayPlural} ${hour}`,
       rhythmBusiestSub: (dateKey, count) => `Ең белсенди күн: ${dateKey} (${count} хабар)`,
@@ -208,6 +219,8 @@ export const kaa: TranslationDictionary = {
       duoFavStyle: 'Тийкарғы күлки стил',
       duoTotalStickers: 'Жәми стикерлер',
       duoTopMoods: 'Топ эмоциялар',
+      duoTotalSwears: 'Жәми сөгис',
+      duoTopSwears: 'Топ сөзлер',
     },
   },
   dashboard: {
@@ -352,6 +365,10 @@ export const kaa: TranslationDictionary = {
       stickersTitle: 'Ким көбирек стикер жибереди',
       stickersTotal: (n) => `${n} стикер`,
       topStickerVibes: 'Стикерлердиң топ эмоциялары',
+      profanityTitle: 'Ким көбирек сөгинеди',
+      profanityTotal: (n) => `${n} сөгис`,
+      profanityRate: (pct) => `${pct}% хабар`,
+      profanityTopWords: 'Көп айтылған (жасырын)',
     },
   },
   footer: {

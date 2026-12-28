@@ -7,6 +7,7 @@ import type {
   StickerSenderStat,
   TopReactedMessage,
 } from '../types/chat';
+import { analyzeProfanity } from './profanity';
 
 const URL_REGEX = /(?:https?:\/\/|www\.)\S+/gi;
 const TYPO_CORRECTION_REGEX = /^[\p{L}0-9-]{2,}\*$/u;
@@ -43,6 +44,7 @@ function classifyPlatform(rawUrl: string): string {
 export function analyzeExtras(
   messages: NormalizedMessage[],
   groupLore?: GroupLoreSummary,
+  tokensByMessage?: string[][],
 ): SocialExtrasSummary {
   const idToSender = new Map<string, string>();
   for (let i = 0; i < messages.length; i += 1) {
@@ -266,6 +268,7 @@ export function analyzeExtras(
       bySender: stickerSenders,
       topEmojis: topStickerEmojis,
     },
+    profanity: analyzeProfanity(messages, tokensByMessage),
     groupLore: groupLore ?? EMPTY_LORE,
   };
 }

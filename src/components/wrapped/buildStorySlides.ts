@@ -523,6 +523,106 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
     }
   }
 
+  const topSwearer = report.extras.profanity.bySender[0];
+  if (topSwearer && report.extras.profanity.totalSwears >= 3) {
+    const maxSw = Math.max(1, topSwearer.swearCount);
+    const topSwearWords = report.extras.profanity.topWords;
+    if (isDuo) {
+      const second = report.extras.profanity.bySender[1] ?? {
+        sender: otherPerson(topSwearer.sender),
+        swearCount: 0,
+        swearMessages: 0,
+        swearRatePct: 0,
+        sharePct: 0,
+        topWord: undefined,
+      };
+      slides.push({
+        id: 'profanity',
+        shortLabel: labels.profanity,
+        title: s.profanityTitle,
+        headline: topSwearer.sender,
+        subtitle: s.profanitySubtitle(topSwearer.swearRatePct, topSwearer.topWord),
+        bigValue: formatNumber(topSwearer.swearCount, locale),
+        bigLabel: s.profanityBigLabel(
+          topSwearer.swearCount,
+          report.extras.profanity.totalSwears,
+        ),
+        bg: '#881337',
+        fg: '#FFFFFF',
+        muted: '#FFE4E6',
+        barTrack: 'rgba(255,255,255,0.2)',
+        barFill: '#FFFFFF',
+        rows: [],
+        duo: {
+          left: {
+            name: topSwearer.sender,
+            value: formatNumber(topSwearer.swearCount, locale),
+            shareLabel: formatSharePct(topSwearer.swearCount, topSwearer.sharePct),
+            sublabel: s.profanityRateMeta(topSwearer.swearRatePct, topSwearer.topWord),
+            isLeader: topSwearer.swearCount >= second.swearCount,
+          },
+          right: {
+            name: second.sender,
+            value: formatNumber(second.swearCount, locale),
+            shareLabel: formatSharePct(second.swearCount, second.sharePct),
+            sublabel: s.profanityRateMeta(second.swearRatePct, second.topWord),
+            isLeader: second.swearCount > topSwearer.swearCount,
+          },
+          leftPct: topSwearer.sharePct,
+          highlights: [
+            {
+              label: s.duoTotalSwears,
+              value: formatNumber(report.extras.profanity.totalSwears, locale),
+            },
+            ...(topSwearWords.length > 0
+              ? [
+                  {
+                    label: s.duoTopSwears,
+                    value: topSwearWords
+                      .slice(0, 3)
+                      .map((w) => w.label)
+                      .join(' · '),
+                  },
+                ]
+              : []),
+          ],
+        },
+        footnote:
+          topSwearWords.length > 0
+            ? s.profanityTopWords(topSwearWords.slice(0, 4).map((w) => w.label).join(' · '))
+            : s.profanityFootnote,
+      });
+    } else {
+      slides.push({
+        id: 'profanity',
+        shortLabel: labels.profanity,
+        title: s.profanityTitle,
+        headline: topSwearer.sender,
+        subtitle: s.profanitySubtitle(topSwearer.swearRatePct, topSwearer.topWord),
+        bigValue: formatNumber(topSwearer.swearCount, locale),
+        bigLabel: s.profanityBigLabel(
+          topSwearer.swearCount,
+          report.extras.profanity.totalSwears,
+        ),
+        bg: '#881337',
+        fg: '#FFFFFF',
+        muted: '#FFE4E6',
+        barTrack: 'rgba(255,255,255,0.2)',
+        barFill: '#FFFFFF',
+        rows: report.extras.profanity.bySender.slice(0, 4).map((row) => ({
+          label: row.sender,
+          value: `${formatNumber(row.swearCount, locale)} (${formatSharePct(row.swearCount, row.sharePct)})`,
+          pct: (row.swearCount / maxSw) * 100,
+          sublabel: s.profanityRateMeta(row.swearRatePct, row.topWord),
+        })),
+        footnote:
+          topSwearWords.length > 0
+            ? s.profanityTopWords(topSwearWords.slice(0, 4).map((w) => w.label).join(' · '))
+            : s.profanityFootnote,
+      });
+    }
+  }
+
   slides.push({
     id: 'rhythm',
     shortLabel: labels.rhythm,
