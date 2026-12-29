@@ -98,6 +98,7 @@ export interface TranslationDictionary {
       vocabulary: string;
       stickers: string;
       profanity: string;
+      media: string;
       rhythm: string;
       speed: string;
       awards: string;
@@ -141,6 +142,11 @@ export interface TranslationDictionary {
       profanityRateMeta: (ratePct: number, topWord?: string) => string;
       profanityTopWords: (words: string) => string;
       profanityFootnote: string;
+      mediaTitle: string;
+      mediaSubtitle: (pct: number) => string;
+      mediaBigLabel: (count: number, total: number) => string;
+      mediaBreakdownMeta: (photos: number, videos: number, gifs: number, voice: number) => string;
+      mediaFootnote: string;
       rhythmTitle: string;
       rhythmPeakHeadline: (weekdayPlural: string, hour: string) => string;
       rhythmBusiestSub: (dateKey: string, count: number) => string;
@@ -157,6 +163,7 @@ export interface TranslationDictionary {
       speedSubtitle: (count: number) => string;
       speedBigLabel: string;
       speedTurns: (count: number) => string;
+      speedTurnsWithAvg: (avg: string, count: number) => string;
       speedFootnote: string;
       awardsTitle: string;
       awardsHeadline: (count: number) => string;
@@ -180,6 +187,8 @@ export interface TranslationDictionary {
       duoTopMoods: string;
       duoTotalSwears: string;
       duoTopSwears: string;
+      duoTotalMedia: string;
+      duoPhotosVideos: string;
     };
   };
   dashboard: {
@@ -296,6 +305,7 @@ export interface TranslationDictionary {
       stickers: string;
       media: string;
       na: string;
+      avgShort: (val: string) => string;
     };
     awards: {
       heading: string;
@@ -325,6 +335,23 @@ export interface TranslationDictionary {
       profanityTotal: (n: number) => string;
       profanityRate: (pct: number) => string;
       profanityTopWords: string;
+      mediaTitle: string;
+      mediaTotal: (n: number) => string;
+      mediaPhotos: (n: number) => string;
+      mediaVideos: (n: number) => string;
+      mediaGifs: (n: number) => string;
+      mediaVoice: (n: number) => string;
+      burstsTitle: string;
+      burstsSub: string;
+      burstsStat: (count: number, max: number, avg: number) => string;
+      closersTitle: string;
+      closersSub: (gapHours: number) => string;
+      closersCount: (n: number) => string;
+      editsForwardsTitle: string;
+      editsLabel: string;
+      forwardsLabel: string;
+      editsCount: (n: number) => string;
+      forwardsCount: (n: number) => string;
     };
   };
   footer: {

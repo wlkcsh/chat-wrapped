@@ -132,6 +132,7 @@ export const ru: TranslationDictionary = {
       vocabulary: 'Слова',
       stickers: 'Стикеры',
       profanity: 'Мат',
+      media: 'Медиа',
       rhythm: 'Ритм',
       speed: 'Скорость',
       awards: 'Титулы',
@@ -186,6 +187,18 @@ export const ru: TranslationDictionary = {
         topWord ? `${ratePct}% сообщ. · топ: ${topWord}` : `${ratePct}% сообщ.`,
       profanityTopWords: (words) => `Топ слов (скрыто): ${words}`,
       profanityFootnote: 'Автоматически замаскировано (RU, EN, KAA)',
+      mediaTitle: 'Кто чаще всех оживляет чат фото и видео',
+      mediaSubtitle: (pct) => `Присылает ${pct}% всех фото, видео, GIF и голосовых`,
+      mediaBigLabel: (_count, total) => `медиафайлов из ${total}`,
+      mediaBreakdownMeta: (photos, videos, gifs, voice) => {
+        const parts: string[] = [];
+        if (photos > 0) parts.push(`${photos} фото`);
+        if (videos > 0) parts.push(`${videos} видео`);
+        if (gifs > 0) parts.push(`${gifs} GIF`);
+        if (voice > 0) parts.push(`${voice} голос.`);
+        return parts.join(' · ');
+      },
+      mediaFootnote: 'Стикеры считаются отдельно на своей карточке',
       rhythmTitle: 'Когда чат оживает',
       rhythmPeakHeadline: (weekdayPlural, hour) => `${weekdayPlural} в ${hour}`,
       rhythmBusiestSub: (dateKey, count) => `Самый активный день: ${dateKey} (${count} сообщ.)`,
@@ -203,6 +216,7 @@ export const ru: TranslationDictionary = {
       speedSubtitle: (count) => `Медианное время ответа за ${count} реплик`,
       speedBigLabel: 'обычное время ожидания ответа',
       speedTurns: (count) => `${count} реплик`,
+      speedTurnsWithAvg: (avg, count) => `В ср. ${avg} · ${count} реплик`,
       speedFootnote: 'Используется медиана, чтобы ночные паузы не искажали скорость',
       awardsTitle: 'Номинации чата',
       awardsHeadline: (count) =>
@@ -227,6 +241,8 @@ export const ru: TranslationDictionary = {
       duoTopMoods: 'Топ эмоций',
       duoTotalSwears: 'Всего матов',
       duoTopSwears: 'Топ слов',
+      duoTotalMedia: 'Всего медиа',
+      duoPhotosVideos: 'Фото и видео',
     },
   },
   dashboard: {
@@ -348,6 +364,7 @@ export const ru: TranslationDictionary = {
       stickers: 'Стикеры',
       media: 'Медиа',
       na: 'Н/Д',
+      avgShort: (val) => `ср. ${val}`,
     },
     awards: {
       heading: 'Номинации чата',
@@ -377,6 +394,23 @@ export const ru: TranslationDictionary = {
       profanityTotal: (n) => `${n} ${ruPlural(n, 'мат', 'мата', 'матов')}`,
       profanityRate: (pct) => `${pct}% сообщ.`,
       profanityTopWords: 'Частые слова (скрыто)',
+      mediaTitle: 'Фотогалерея и медиаконтент',
+      mediaTotal: (n) => `${n} медиа`,
+      mediaPhotos: (n) => `${n} фото`,
+      mediaVideos: (n) => `${n} видео`,
+      mediaGifs: (n) => `${n} GIF`,
+      mediaVoice: (n) => `${n} голос.`,
+      burstsTitle: 'Серии сообщений подряд',
+      burstsSub: '2+ сообщения без ответа (включая стикеры и эмодзи)',
+      burstsStat: (count, max, avg) => `${count} серий · макс. ${max} · ср. ${avg}`,
+      closersTitle: 'За кем последнее слово',
+      closersSub: (gapHours) => `Последнее сообщение перед паузой ${gapHours} ч+`,
+      closersCount: (n) => `${n} раз`,
+      editsForwardsTitle: 'Правки и репосты',
+      editsLabel: 'Правки и исправления (*)',
+      forwardsLabel: 'Пересланные сообщения',
+      editsCount: (n) => `${n} правок`,
+      forwardsCount: (n) => `${n} репостов`,
     },
   },
   footer: {

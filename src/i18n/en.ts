@@ -131,6 +131,7 @@ export const en: TranslationDictionary = {
       vocabulary: 'Words',
       stickers: 'Stickers',
       profanity: 'Spice',
+      media: 'Media',
       rhythm: 'Rhythm',
       speed: 'Speed',
       awards: 'Awards',
@@ -182,6 +183,18 @@ export const en: TranslationDictionary = {
         topWord ? `${ratePct}% of msgs · top: ${topWord}` : `${ratePct}% of msgs`,
       profanityTopWords: (words) => `Top masked words: ${words}`,
       profanityFootnote: 'Auto-masked across English, Russian, and Karakalpak',
+      mediaTitle: 'Who turns the chat into a photo gallery',
+      mediaSubtitle: (pct) => `Shared ${pct}% of all photos, videos, GIFs, and voice notes`,
+      mediaBigLabel: (_count, total) => `media items out of ${total} total`,
+      mediaBreakdownMeta: (photos, videos, gifs, voice) => {
+        const parts: string[] = [];
+        if (photos > 0) parts.push(`${photos} ${photos === 1 ? 'photo' : 'photos'}`);
+        if (videos > 0) parts.push(`${videos} ${videos === 1 ? 'video' : 'videos'}`);
+        if (gifs > 0) parts.push(`${gifs} GIF`);
+        if (voice > 0) parts.push(`${voice} voice`);
+        return parts.join(' · ');
+      },
+      mediaFootnote: 'Stickers are tracked separately on their own card',
       rhythmTitle: 'When the chat wakes up',
       rhythmPeakHeadline: (weekdayPlural, hour) => `${weekdayPlural} at ${hour}`,
       rhythmBusiestSub: (dateKey, count) => `Busiest single day: ${dateKey} (${count} msgs)`,
@@ -198,6 +211,7 @@ export const en: TranslationDictionary = {
       speedSubtitle: (count) => `Median response time across ${count} replies`,
       speedBigLabel: 'typical wait for a reply',
       speedTurns: (count) => `${count} turns`,
+      speedTurnsWithAvg: (avg, count) => `Avg ${avg} · ${count} turns`,
       speedFootnote: 'Uses true median so overnight gaps never skew speed',
       awardsTitle: 'Superlative awards',
       awardsHeadline: (count) => `${count} titles earned`,
@@ -221,6 +235,8 @@ export const en: TranslationDictionary = {
       duoTopMoods: 'Top sticker moods',
       duoTotalSwears: 'Total swears',
       duoTopSwears: 'Top masked words',
+      duoTotalMedia: 'Total media',
+      duoPhotosVideos: 'Photos & videos',
     },
   },
   dashboard: {
@@ -340,6 +356,7 @@ export const en: TranslationDictionary = {
       stickers: 'Stickers',
       media: 'Media',
       na: 'N/A',
+      avgShort: (val) => `avg ${val}`,
     },
     awards: {
       heading: 'Superlative awards',
@@ -369,6 +386,23 @@ export const en: TranslationDictionary = {
       profanityTotal: (n) => `${n} ${n === 1 ? 'swear' : 'swears'}`,
       profanityRate: (pct) => `${pct}% of msgs`,
       profanityTopWords: 'Most used (masked)',
+      mediaTitle: 'Media & photo gallery',
+      mediaTotal: (n) => `${n} items`,
+      mediaPhotos: (n) => `${n} ${n === 1 ? 'photo' : 'photos'}`,
+      mediaVideos: (n) => `${n} ${n === 1 ? 'video' : 'videos'}`,
+      mediaGifs: (n) => `${n} GIF`,
+      mediaVoice: (n) => `${n} voice`,
+      burstsTitle: 'Message bursts in a row',
+      burstsSub: '2+ messages sent without a reply (includes stickers & emojis)',
+      burstsStat: (count, max, avg) => `${count} bursts · max ${max} · avg ${avg}`,
+      closersTitle: 'Who gets the last word',
+      closersSub: (gapHours) => `Final message before ${gapHours}h+ silence`,
+      closersCount: (n) => `${n} ${n === 1 ? 'time' : 'times'}`,
+      editsForwardsTitle: 'Edits & forwards',
+      editsLabel: 'Most edits & typo fixes',
+      forwardsLabel: 'Most forwarded messages',
+      editsCount: (n) => `${n} edits`,
+      forwardsCount: (n) => `${n} forwards`,
     },
   },
   footer: {

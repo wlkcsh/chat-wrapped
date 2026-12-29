@@ -7,6 +7,7 @@ export function analyzeStarters(
 ): StartersSummary {
   const gapMs = Math.max(1, gapHours) * 3_600_000;
   const sessionCounts = new Map<string, number>();
+  const endedCounts = new Map<string, number>();
   const burstCount = new Map<string, number>();
   const burstSum = new Map<string, number>();
   const maxBurst = new Map<string, number>();
@@ -14,6 +15,7 @@ export function analyzeStarters(
 
   for (const p of participants) {
     sessionCounts.set(p, 0);
+    endedCounts.set(p, 0);
     burstCount.set(p, 0);
     burstSum.set(p, 0);
     maxBurst.set(p, 0);
@@ -21,6 +23,7 @@ export function analyzeStarters(
   }
 
   let totalSessions = 0;
+  let totalClosedSessions = 0;
   let currentBurstSender = '';
   let currentBurstLen = 0;
 
@@ -42,6 +45,10 @@ export function analyzeStarters(
     const isNewSession = prev === null || msg.timestampMs - prev.timestampMs >= gapMs;
 
     if (isNewSession) {
+      if (prev !== null) {
+        totalClosedSessions += 1;
+        endedCounts.set(prev.sender, (endedCounts.get(prev.sender) ?? 0) + 1);
+      }
       totalSessions += 1;
       sessionCounts.set(msg.sender, (sessionCounts.get(msg.sender) ?? 0) + 1);
       flushBurst();
@@ -62,12 +69,16 @@ export function analyzeStarters(
 
   const bySender: StarterStat[] = participants.map((sender) => {
     const count = sessionCounts.get(sender) ?? 0;
+    const ended = endedCounts.get(sender) ?? 0;
     const bCount = burstCount.get(sender) ?? 0;
     const bSum = burstSum.get(sender) ?? 0;
     return {
       sender,
       count,
       sharePct: totalSessions > 0 ? Number(((count / totalSessions) * 100).toFixed(1)) : 0,
+      sessionsEnded: ended,
+      endedSharePct:
+        totalClosedSessions > 0 ? Number(((ended / totalClosedSessions) * 100).toFixed(1)) : 0,
       avgBurstLength: bCount > 0 ? Number((bSum / bCount).toFixed(2)) : 0,
       maxBurstLength: maxBurst.get(sender) ?? 0,
       doubleTextCount: doubleTexts.get(sender) ?? 0,
@@ -78,6 +89,7 @@ export function analyzeStarters(
 
   return {
     totalSessions,
+    totalClosedSessions,
     gapHours,
     bySender,
   };

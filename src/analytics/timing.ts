@@ -149,11 +149,15 @@ export function analyzeTiming(messages: NormalizedMessage[]): TimingSummary {
   const longestStreakDays = computeLongestStreak(sortedDateKeys);
 
   const responseBySender: ResponseStat[] = Array.from(repliesBySender.entries())
-    .map(([sender, list]) => ({
-      sender,
-      medianReplyMs: median(list),
-      replyCount: list.length,
-    }))
+    .map(([sender, list]) => {
+      const totalMs = list.reduce((sum, v) => sum + v, 0);
+      return {
+        sender,
+        medianReplyMs: median(list),
+        meanReplyMs: list.length > 0 ? Math.round(totalMs / list.length) : 0,
+        replyCount: list.length,
+      };
+    })
     .sort((a, b) => a.medianReplyMs - b.medianReplyMs);
 
   return {

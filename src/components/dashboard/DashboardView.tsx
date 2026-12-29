@@ -73,6 +73,7 @@ export function DashboardView({
 
       <ExtrasBentoSection
         extras={report.extras}
+        starters={report.starters}
         colorMap={colorMap}
         spotlightSender={spotlightSender}
       />

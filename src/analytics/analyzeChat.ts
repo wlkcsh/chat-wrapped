@@ -12,6 +12,7 @@ import { buildAwards } from './awards';
 import { analyzeComedy } from './comedy';
 import { analyzeExtras } from './extras';
 import { analyzeLaughter, detectLaughter } from './laughter';
+import { isQuestionMessage } from './questions';
 import { analyzeStarters } from './starters';
 import { analyzeTiming } from './timing';
 import { computeVocabularyFromPrepared, countUrls, extractEmojis, tokenizeWords } from './tokenizer';
@@ -103,7 +104,7 @@ export function prepareChat(parsed: ParsedChat): PreparedChatData {
       totalWords += tokens.length;
       wordCounts.set(s, (wordCounts.get(s) ?? 0) + tokens.length);
 
-      if (text.includes('?')) {
+      if (isQuestionMessage(text)) {
         questions.set(s, (questions.get(s) ?? 0) + 1);
       }
       if (isMostlyCaps(text)) {
@@ -185,6 +186,7 @@ export function finalizeChatReport(
   const laughMap = new Map(laughter.bySender.map((l) => [l.sender, l.laughMessages]));
   const comedyMap = new Map(comedy.bySender.map((c) => [c.sender, c.jokesLanded]));
   const replyMap = new Map(timing.responseBySender.map((r) => [r.sender, r.medianReplyMs]));
+  const meanReplyMap = new Map(timing.responseBySender.map((r) => [r.sender, r.meanReplyMs]));
 
   const totalMessages = messages.length;
   const participantSummaries: ParticipantSummary[] = participants
@@ -207,6 +209,7 @@ export function finalizeChatReport(
         jokesLanded: comedyMap.get(sender) ?? 0,
         sessionsStarted: starterMap.get(sender) ?? 0,
         medianReplyMs: replyMap.get(sender) ?? null,
+        meanReplyMs: meanReplyMap.get(sender) ?? null,
       };
     })
     .sort((a, b) => b.messages - a.messages);

@@ -623,6 +623,98 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
     }
   }
 
+  const topMedia = report.extras.media.bySender[0];
+  if (topMedia && report.extras.media.totalMedia >= 5) {
+    const mediaSummary = report.extras.media;
+    const maxMed = Math.max(1, topMedia.total);
+    if (isDuo) {
+      const second = mediaSummary.bySender[1] ?? {
+        sender: otherPerson(topMedia.sender),
+        total: 0,
+        photos: 0,
+        videos: 0,
+        gifs: 0,
+        voice: 0,
+        sharePct: 0,
+      };
+      slides.push({
+        id: 'media',
+        shortLabel: labels.media,
+        title: s.mediaTitle,
+        headline: topMedia.sender,
+        subtitle: s.mediaSubtitle(topMedia.sharePct),
+        bigValue: formatNumber(topMedia.total, locale),
+        bigLabel: s.mediaBigLabel(topMedia.total, mediaSummary.totalMedia),
+        bg: '#0F5156',
+        fg: '#FFFFFF',
+        muted: '#CCFBF1',
+        barTrack: 'rgba(255,255,255,0.2)',
+        barFill: '#FFFFFF',
+        rows: [],
+        duo: {
+          left: {
+            name: topMedia.sender,
+            value: formatNumber(topMedia.total, locale),
+            shareLabel: formatSharePct(topMedia.total, topMedia.sharePct),
+            sublabel: s.mediaBreakdownMeta(
+              topMedia.photos,
+              topMedia.videos,
+              topMedia.gifs,
+              topMedia.voice,
+            ),
+            isLeader: topMedia.total >= second.total,
+          },
+          right: {
+            name: second.sender,
+            value: formatNumber(second.total, locale),
+            shareLabel: formatSharePct(second.total, second.sharePct),
+            sublabel: s.mediaBreakdownMeta(
+              second.photos,
+              second.videos,
+              second.gifs,
+              second.voice,
+            ),
+            isLeader: second.total > topMedia.total,
+          },
+          leftPct: topMedia.sharePct,
+          highlights: [
+            {
+              label: s.duoTotalMedia,
+              value: formatNumber(mediaSummary.totalMedia, locale),
+            },
+            {
+              label: s.duoPhotosVideos,
+              value: `${formatNumber(mediaSummary.totalPhotos, locale)} / ${formatNumber(mediaSummary.totalVideos, locale)}`,
+            },
+          ],
+        },
+        footnote: s.mediaFootnote,
+      });
+    } else {
+      slides.push({
+        id: 'media',
+        shortLabel: labels.media,
+        title: s.mediaTitle,
+        headline: topMedia.sender,
+        subtitle: s.mediaSubtitle(topMedia.sharePct),
+        bigValue: formatNumber(topMedia.total, locale),
+        bigLabel: s.mediaBigLabel(topMedia.total, mediaSummary.totalMedia),
+        bg: '#0F5156',
+        fg: '#FFFFFF',
+        muted: '#CCFBF1',
+        barTrack: 'rgba(255,255,255,0.2)',
+        barFill: '#FFFFFF',
+        rows: mediaSummary.bySender.slice(0, 4).map((row) => ({
+          label: row.sender,
+          value: `${formatNumber(row.total, locale)} (${formatSharePct(row.total, row.sharePct)})`,
+          pct: (row.total / maxMed) * 100,
+          sublabel: s.mediaBreakdownMeta(row.photos, row.videos, row.gifs, row.voice),
+        })),
+        footnote: s.mediaFootnote,
+      });
+    }
+  }
+
   slides.push({
     id: 'rhythm',
     shortLabel: labels.rhythm,
@@ -706,13 +798,19 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
           left: {
             name: fastest.sender,
             value: formatDurationShort(fastest.medianReplyMs, locale),
-            sublabel: s.speedTurns(fastest.replyCount),
+            sublabel: s.speedTurnsWithAvg(
+              formatDurationShort(fastest.meanReplyMs, locale),
+              fastest.replyCount,
+            ),
             isLeader: true,
           },
           right: {
             name: second.sender,
             value: formatDurationShort(second.medianReplyMs, locale),
-            sublabel: s.speedTurns(second.replyCount),
+            sublabel: s.speedTurnsWithAvg(
+              formatDurationShort(second.meanReplyMs, locale),
+              second.replyCount,
+            ),
             isLeader: false,
           },
           leftPct,
@@ -737,7 +835,10 @@ export function buildStorySlides(report: ChatReport, locale: Locale = 'en'): Sto
           label: r.sender,
           value: formatDurationShort(r.medianReplyMs, locale),
           pct: Math.max(18, 100 - (r.medianReplyMs / maxMs) * 65),
-          sublabel: s.speedTurns(r.replyCount),
+          sublabel: s.speedTurnsWithAvg(
+            formatDurationShort(r.meanReplyMs, locale),
+            r.replyCount,
+          ),
         })),
         footnote: s.speedFootnote,
       });

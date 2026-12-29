@@ -306,6 +306,66 @@ export function buildAwards(
         accent: '#BE123C',
       });
     }
+
+    const topCloser = [...starters.bySender].sort((a, b) => b.sessionsEnded - a.sessionsEnded)[0];
+    if (topCloser && topCloser.sessionsEnded >= 5) {
+      awards.push({
+        id: 'the-closer',
+        title: isKaa ? 'Соңғы сөз' : isRu ? 'Последнее слово' : 'The Closer',
+        winner: topCloser.sender,
+        headlineStat: isKaa
+          ? `${topCloser.sessionsEnded} мәрте`
+          : isRu
+            ? `${topCloser.sessionsEnded} ${ruPlural(topCloser.sessionsEnded, 'финал', 'финала', 'финалов')}`
+            : `${topCloser.sessionsEnded} endings`,
+        detail: isKaa
+          ? `${starters.gapHours} ст+ үзилистен алдын соңғы хабарды ${topCloser.endedSharePct}% жазған.`
+          : isRu
+            ? `Оставляет последнее сообщение перед паузой ${starters.gapHours} ч+ в ${topCloser.endedSharePct}% диалогов.`
+            : `Sent the final message before ${starters.gapHours}h+ silence ${topCloser.endedSharePct}% of the time.`,
+        accent: '#4338CA',
+      });
+    }
+
+    const topMedia = extras.media.bySender[0];
+    if (topMedia && topMedia.total >= 10) {
+      awards.push({
+        id: 'media-curator',
+        title: isKaa ? 'Медиа шебери' : isRu ? 'Фотогалерея чата' : 'Gallery Curator',
+        winner: topMedia.sender,
+        headlineStat: isKaa
+          ? `${topMedia.total} медиа`
+          : isRu
+            ? `${topMedia.total} медиа`
+            : `${topMedia.total} media`,
+        detail: isKaa
+          ? `Барлық фото, видео ҳәм даўыслылардың ${topMedia.sharePct}% жибереди.`
+          : isRu
+            ? `Оживляет чат и присылает ${topMedia.sharePct}% всех фото, видео и голосовых.`
+            : `Shared ${topMedia.sharePct}% of all photos, videos, GIFs, and voice notes.`,
+        accent: '#0F766E',
+      });
+    }
+
+    const topForwarder = extras.forwardedBySender[0];
+    if (topForwarder && topForwarder.count >= 10) {
+      awards.push({
+        id: 'forward-machine',
+        title: isKaa ? 'Репост шебери' : isRu ? 'Главный по репостам' : 'Forward Machine',
+        winner: topForwarder.sender,
+        headlineStat: isKaa
+          ? `${topForwarder.count} репост`
+          : isRu
+            ? `${topForwarder.count} ${ruPlural(topForwarder.count, 'репост', 'репоста', 'репостов')}`
+            : `${topForwarder.count} forwards`,
+        detail: isKaa
+          ? 'Чатқа ең көп басылып жиберилген хабарларды алып келеди.'
+          : isRu
+            ? 'Чаще всех пересылает посты и сообщения из других чатов.'
+            : 'Most frequently forwards messages and posts into the chat.',
+        accent: '#7C3AED',
+      });
+    }
   }
 
   return awards;

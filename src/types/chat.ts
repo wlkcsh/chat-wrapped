@@ -91,6 +91,8 @@ export interface StarterStat {
   sender: string;
   count: number;
   sharePct: number;
+  sessionsEnded: number;
+  endedSharePct: number;
   avgBurstLength: number;
   maxBurstLength: number;
   doubleTextCount: number;
@@ -98,6 +100,7 @@ export interface StarterStat {
 
 export interface StartersSummary {
   totalSessions: number;
+  totalClosedSessions: number;
   gapHours: number;
   bySender: StarterStat[];
 }
@@ -167,6 +170,7 @@ export interface DroughtInfo {
 export interface ResponseStat {
   sender: string;
   medianReplyMs: number;
+  meanReplyMs: number;
   replyCount: number;
 }
 
@@ -200,6 +204,7 @@ export interface ParticipantSummary {
   jokesLanded: number;
   sessionsStarted: number;
   medianReplyMs: number | null;
+  meanReplyMs: number | null;
 }
 
 export interface AwardItem {
@@ -272,6 +277,25 @@ export interface ProfanitySummary {
   topWords: CountItem[];
 }
 
+export interface MediaSenderStat {
+  sender: string;
+  total: number;
+  photos: number;
+  videos: number;
+  gifs: number;
+  voice: number;
+  sharePct: number;
+}
+
+export interface MediaBreakdownSummary {
+  totalMedia: number;
+  totalPhotos: number;
+  totalVideos: number;
+  totalGifs: number;
+  totalVoice: number;
+  bySender: MediaSenderStat[];
+}
+
 export interface SocialExtrasSummary {
   replyPairs: ReplyPairStat[];
   reactions: {
@@ -287,8 +311,11 @@ export interface SocialExtrasSummary {
   };
   voiceDurationBySender: Array<{ sender: string; totalSeconds: number; count: number }>;
   editedBySender: Array<{ sender: string; count: number }>;
+  forwardedBySender: Array<{ sender: string; count: number }>;
+  totalForwarded: number;
   stickers: StickersSummary;
   profanity: ProfanitySummary;
+  media: MediaBreakdownSummary;
   groupLore: GroupLoreSummary;
 }
 

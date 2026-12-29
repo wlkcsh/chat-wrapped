@@ -131,6 +131,7 @@ export const kaa: TranslationDictionary = {
       vocabulary: 'Сөзлер',
       stickers: 'Стикерлер',
       profanity: 'Сөгис',
+      media: 'Медиа',
       rhythm: 'Ырғақ',
       speed: 'Тезлик',
       awards: 'Атақлар',
@@ -182,6 +183,18 @@ export const kaa: TranslationDictionary = {
         topWord ? `${ratePct}% хабар · топ: ${topWord}` : `${ratePct}% хабар`,
       profanityTopWords: (words) => `Топ сөзлер (жасырын): ${words}`,
       profanityFootnote: 'Инглис, рус ҳәм қарақалпақ тиллеринде автомат жасырылған',
+      mediaTitle: 'Чатты фото ҳәм видео менен ким жанландырады',
+      mediaSubtitle: (pct) => `Барлық фото, видео, GIF ҳәм даўыслылардың ${pct}% жибереди`,
+      mediaBigLabel: (_count, total) => `медиа (${total} ишинен)`,
+      mediaBreakdownMeta: (photos, videos, gifs, voice) => {
+        const parts: string[] = [];
+        if (photos > 0) parts.push(`${photos} фото`);
+        if (videos > 0) parts.push(`${videos} видео`);
+        if (gifs > 0) parts.push(`${gifs} GIF`);
+        if (voice > 0) parts.push(`${voice} даўыслы`);
+        return parts.join(' · ');
+      },
+      mediaFootnote: 'Стикерлер өзиниң бөлек карточкасында саналады',
       rhythmTitle: 'Чат қашан қызыйды',
       rhythmPeakHeadline: (weekdayPlural, hour) => `${weekdayPlural} ${hour}`,
       rhythmBusiestSub: (dateKey, count) => `Ең белсенди күн: ${dateKey} (${count} хабар)`,
@@ -198,6 +211,7 @@ export const kaa: TranslationDictionary = {
       speedSubtitle: (count) => `${count} жуўап бойынша медиан ўақыт`,
       speedBigLabel: 'әдеттеги жуўап күтиў ўақты',
       speedTurns: (count) => `${count} жуўап`,
+      speedTurnsWithAvg: (avg, count) => `Орташа ${avg} · ${count} жуўап`,
       speedFootnote: 'Түнги үзилислер тезликке тәсир етпеўи ушын медиана қолланылады',
       awardsTitle: 'Чат номинациялары',
       awardsHeadline: (count) => `${count} атақ берилди`,
@@ -221,6 +235,8 @@ export const kaa: TranslationDictionary = {
       duoTopMoods: 'Топ эмоциялар',
       duoTotalSwears: 'Жәми сөгис',
       duoTopSwears: 'Топ сөзлер',
+      duoTotalMedia: 'Жәми медиа',
+      duoPhotosVideos: 'Фото ҳәм видео',
     },
   },
   dashboard: {
@@ -340,6 +356,7 @@ export const kaa: TranslationDictionary = {
       stickers: 'Стикерлер',
       media: 'Медиа',
       na: 'Жоқ',
+      avgShort: (val) => `орт. ${val}`,
     },
     awards: {
       heading: 'Чат номинациялары',
@@ -369,6 +386,23 @@ export const kaa: TranslationDictionary = {
       profanityTotal: (n) => `${n} сөгис`,
       profanityRate: (pct) => `${pct}% хабар`,
       profanityTopWords: 'Көп айтылған (жасырын)',
+      mediaTitle: 'Фотогалерея ҳәм медиа',
+      mediaTotal: (n) => `${n} медиа`,
+      mediaPhotos: (n) => `${n} фото`,
+      mediaVideos: (n) => `${n} видео`,
+      mediaGifs: (n) => `${n} GIF`,
+      mediaVoice: (n) => `${n} даўыслы`,
+      burstsTitle: 'Избе-из хабар сериялары',
+      burstsSub: 'Жуўапсыз 2+ хабар (стикер ҳәм эмодзи менен бирге)',
+      burstsStat: (count, max, avg) => `${count} серия · макс. ${max} · орт. ${avg}`,
+      closersTitle: 'Соңғы сөз кимде қалады',
+      closersSub: (gapHours) => `${gapHours} ст+ тынышлықтан алдынғы соңғы хабар`,
+      closersCount: (n) => `${n} мәрте`,
+      editsForwardsTitle: 'Дүзетиў ҳәм репостлар',
+      editsLabel: 'Дүзетиўлер (*)',
+      forwardsLabel: 'Переслать етилген хабарлар',
+      editsCount: (n) => `${n} дүзетиў`,
+      forwardsCount: (n) => `${n} репост`,
     },
   },
   footer: {

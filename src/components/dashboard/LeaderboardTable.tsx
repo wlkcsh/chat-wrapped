@@ -130,7 +130,18 @@ export function LeaderboardTable({
                     {p.jokesLanded}
                   </td>
                   <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
-                    {p.medianReplyMs !== null ? formatDurationShort(p.medianReplyMs, locale) : d.na}
+                    {p.medianReplyMs !== null ? (
+                      <>
+                        <span>{formatDurationShort(p.medianReplyMs, locale)}</span>
+                        {p.meanReplyMs !== null && (
+                          <span className="ml-1 text-[11px] opacity-75">
+                            ({d.avgShort(formatDurationShort(p.meanReplyMs, locale))})
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      d.na
+                    )}
                   </td>
                   <td className="tabular-nums py-3 px-2 text-right text-[var(--color-ink-muted)]">
                     {formatNumber(p.stickerCount, locale)}

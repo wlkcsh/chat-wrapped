@@ -1,18 +1,24 @@
 import { formatDurationShort, formatShortDate } from '../../analytics/format';
 import { useI18n } from '../../i18n/I18nContext';
-import type { SocialExtrasSummary } from '../../types/chat';
+import type { SocialExtrasSummary, StartersSummary } from '../../types/chat';
+import { BurstsBentoCard } from './BurstsBentoCard';
+import { ClosersBentoCard } from './ClosersBentoCard';
+import { EditsForwardsBentoCard } from './EditsForwardsBentoCard';
+import { MediaBentoCard } from './MediaBentoCard';
 import { FALLBACK_COLOR, PersonAvatar, type ParticipantColor } from './participantPalette';
 import { ProfanityBentoCard } from './ProfanityBentoCard';
 import { StickersBentoCard } from './StickersBentoCard';
 
 interface ExtrasBentoSectionProps {
   extras: SocialExtrasSummary;
+  starters: StartersSummary;
   colorMap: Map<string, ParticipantColor>;
   spotlightSender: string | null;
 }
 
 export function ExtrasBentoSection({
   extras,
+  starters,
   colorMap,
   spotlightSender,
 }: ExtrasBentoSectionProps) {
@@ -25,6 +31,11 @@ export function ExtrasBentoSection({
   const hasVoice = extras.voiceDurationBySender.length > 0;
   const hasStickers = extras.stickers.totalStickers > 0;
   const hasProfanity = extras.profanity.totalSwears > 0;
+  const hasMedia = extras.media.totalMedia > 0;
+  const hasBursts = starters.bySender.some((r) => r.doubleTextCount > 0);
+  const hasClosers = starters.totalClosedSessions > 0;
+  const hasEditsOrForwards =
+    extras.editedBySender.length > 0 || extras.forwardedBySender.length > 0;
   const hasLore =
     extras.groupLore.titleHistory.length > 0 ||
     extras.groupLore.photoChanges > 0 ||
@@ -37,6 +48,10 @@ export function ExtrasBentoSection({
     !hasVoice &&
     !hasStickers &&
     !hasProfanity &&
+    !hasMedia &&
+    !hasBursts &&
+    !hasClosers &&
+    !hasEditsOrForwards &&
     !hasLore
   ) {
     return null;
@@ -44,6 +59,13 @@ export function ExtrasBentoSection({
 
   return (
     <section className="grid gap-4 lg:grid-cols-2">
+      {hasMedia && (
+        <MediaBentoCard
+          media={extras.media}
+          colorMap={colorMap}
+          spotlightSender={spotlightSender}
+        />
+      )}
       {hasStickers && (
         <StickersBentoCard
           stickers={extras.stickers}
@@ -51,9 +73,31 @@ export function ExtrasBentoSection({
           spotlightSender={spotlightSender}
         />
       )}
+      {hasBursts && (
+        <BurstsBentoCard
+          starters={starters}
+          colorMap={colorMap}
+          spotlightSender={spotlightSender}
+        />
+      )}
+      {hasClosers && (
+        <ClosersBentoCard
+          starters={starters}
+          colorMap={colorMap}
+          spotlightSender={spotlightSender}
+        />
+      )}
       {hasProfanity && (
         <ProfanityBentoCard
           profanity={extras.profanity}
+          colorMap={colorMap}
+          spotlightSender={spotlightSender}
+        />
+      )}
+      {hasEditsOrForwards && (
+        <EditsForwardsBentoCard
+          editedBySender={extras.editedBySender}
+          forwardedBySender={extras.forwardedBySender}
           colorMap={colorMap}
           spotlightSender={spotlightSender}
         />

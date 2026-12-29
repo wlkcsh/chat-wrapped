@@ -1,6 +1,7 @@
 import type {
   CountItem,
   GroupLoreSummary,
+  MediaSenderStat,
   NormalizedMessage,
   ReplyPairStat,
   SocialExtrasSummary,
@@ -66,6 +67,18 @@ export function analyzeExtras(
 
   const voiceDuration = new Map<string, { totalSeconds: number; count: number }>();
   const editedCounts = new Map<string, number>();
+  const forwardedCounts = new Map<string, number>();
+  let totalForwarded = 0;
+
+  let totalMedia = 0;
+  let totalPhotos = 0;
+  let totalVideos = 0;
+  let totalGifs = 0;
+  let totalVoice = 0;
+  const mediaBySender = new Map<
+    string,
+    { total: number; photos: number; videos: number; gifs: number; voice: number }
+  >();
 
   let totalStickers = 0;
   const stickersBySender = new Map<string, number>();
@@ -167,6 +180,36 @@ export function analyzeExtras(
       editedCounts.set(sender, (editedCounts.get(sender) ?? 0) + 1);
     }
 
+    // 5b. Forwarded messages
+    if (msg.isForwarded) {
+      totalForwarded += 1;
+      forwardedCounts.set(sender, (forwardedCounts.get(sender) ?? 0) + 1);
+    }
+
+    // 5c. Non-sticker media gallery breakdown
+    if (msg.hasMedia && msg.mediaType !== 'sticker') {
+      totalMedia += 1;
+      let mStat = mediaBySender.get(sender);
+      if (!mStat) {
+        mStat = { total: 0, photos: 0, videos: 0, gifs: 0, voice: 0 };
+        mediaBySender.set(sender, mStat);
+      }
+      mStat.total += 1;
+      if (msg.mediaType === 'photo') {
+        totalPhotos += 1;
+        mStat.photos += 1;
+      } else if (msg.mediaType === 'video') {
+        totalVideos += 1;
+        mStat.videos += 1;
+      } else if (msg.mediaType === 'gif') {
+        totalGifs += 1;
+        mStat.gifs += 1;
+      } else if (msg.mediaType === 'voice' || msg.mediaType === 'audio') {
+        totalVoice += 1;
+        mStat.voice += 1;
+      }
+    }
+
     // 6. Stickers
     if (msg.mediaType === 'sticker') {
       totalStickers += 1;
@@ -227,6 +270,22 @@ export function analyzeExtras(
     .map(([sender, count]) => ({ sender, count }))
     .sort((a, b) => b.count - a.count);
 
+  const forwardedBySender = Array.from(forwardedCounts.entries())
+    .map(([sender, count]) => ({ sender, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const mediaSenders: MediaSenderStat[] = Array.from(mediaBySender.entries())
+    .map(([sender, s]) => ({
+      sender,
+      total: s.total,
+      photos: s.photos,
+      videos: s.videos,
+      gifs: s.gifs,
+      voice: s.voice,
+      sharePct: totalMedia > 0 ? Number(((s.total / totalMedia) * 100).toFixed(1)) : 0,
+    }))
+    .sort((a, b) => b.total - a.total);
+
   const stickerSenders: StickerSenderStat[] = Array.from(stickersBySender.entries())
     .map(([sender, count]) => {
       const seMap = senderStickerEmojis.get(sender);
@@ -263,12 +322,22 @@ export function analyzeExtras(
     },
     voiceDurationBySender,
     editedBySender,
+    forwardedBySender,
+    totalForwarded,
     stickers: {
       totalStickers,
       bySender: stickerSenders,
       topEmojis: topStickerEmojis,
     },
     profanity: analyzeProfanity(messages, tokensByMessage),
+    media: {
+      totalMedia,
+      totalPhotos,
+      totalVideos,
+      totalGifs,
+      totalVoice,
+      bySender: mediaSenders,
+    },
     groupLore: groupLore ?? EMPTY_LORE,
   };
 }
